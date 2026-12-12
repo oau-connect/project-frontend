@@ -62,7 +62,9 @@
 .tf-tabs button.active { background: #2a2e9e; color: white; }
 .tf-desktop-check, .tf-desktop-roster { display: none; }
 @media (max-width: 999px) {
-    .tu-shell:has(.tf-check-page) .tu-nav, .tu-shell:has(.tf-scanner) .tu-nav, .tu-shell:has(.tf-account) .tu-nav, .tu-shell:has(.tf-news) .tu-nav, .tu-shell:has(.tf-tutorials:not(.tf-empty)) .tu-nav { display: none; }
+    /* Only the camera and check-in screens are full-screen (no navbar) */
+    .tu-shell:has(.tf-check-page) .tu-nav,
+    .tu-shell:has(.tf-scanner) .tu-nav { display: none; }
     .tu-shell:has(.tf-news) .tu-header, .tu-shell:has(.tf-account) .tu-header, .tu-shell:has(.tf-scanner) .tu-header { display: none; }
     .tf-bottom { margin-top: 32px; }
     .tf-desktop-check dialog { display: none; }

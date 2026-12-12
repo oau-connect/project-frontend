@@ -124,3 +124,10 @@
     padding: 35px 0 45px;
   }
 }
+
+/* Leave room for the navbar: bottom bar on phones, sidebar on desktop */
+.tutor-profile-page { padding-bottom: 110px; }
+
+@media (min-width: 1000px) {
+    .tutor-profile-page { padding-left: 280px; padding-bottom: 40px; }
+}

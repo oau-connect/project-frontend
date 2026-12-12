@@ -1,6 +1,7 @@
 import { Link, useSearchParams, useNavigate } from 'react-router'
 import { tutors, classes } from '../data/tutorials'
 import './TutorProfile.css'
+import BottomNav from '../components/BottomNav'
 
 function TutorProfile() {
   const [searchParams] = useSearchParams()
@@ -69,6 +70,8 @@ function TutorProfile() {
           </article>
         ))}
       </section>
+
+      <BottomNav />
     </div>
   )
 }
