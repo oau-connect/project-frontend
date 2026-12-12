@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { people, initialCheckins } from './participantData'
+import { initialCheckins } from './participantData'
 import './Participants.css'
-import { Modal, getRoster, readLocal } from './TutorFinish'
+import { Modal } from './TutorFinish'
+import { getRoster, readLocal } from './tutorStorage'
 
 function Icon({ name }) {
     return <img className="pp-icon" src={`/brand/icons/${name}.svg`} alt="" />

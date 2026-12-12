@@ -43,7 +43,7 @@ function PaymentResult() {
 
     const reference = '7Q2K-0913'
 
-    function PaymentSummary({ successful = false }) {
+    function renderSummary(successful = false) {
         return (
             <div className="pr-summary">
                 <div className="pr-summary-row">
@@ -91,7 +91,7 @@ function PaymentResult() {
                         See you Saturday at 4:00 PM in ETF 2.
                     </p>
 
-                    <PaymentSummary successful />
+                    {renderSummary(true)}
 
                 </main>
 
@@ -153,7 +153,7 @@ function PaymentResult() {
                         isn’t booked yet. You can try again now.
                     </p>
 
-                    <PaymentSummary />
+                    {renderSummary()}
 
                 </main>
 
@@ -282,7 +282,7 @@ function PaymentResult() {
                         your pass will appear and we’ll tell you.
                     </p>
 
-                    <PaymentSummary />
+                    {renderSummary()}
 
                 </main>
 
@@ -303,10 +303,6 @@ function PaymentResult() {
                     >
                         Back to Home
                     </button>
-                    <button onClick={() => simulatePayment('timeout')}>
-    Simulate timeout
-</button>
-
                 </footer>
 
             </div>

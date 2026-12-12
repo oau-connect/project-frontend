@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react'
-import { Link, NavLink, useNavigate, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router'
 import './TutorPages.css'
 import './TutorFinish.css'
 import { CheckIn, NewsManager, Account, TutorialList } from './TutorFinish'
 import './TutorDashboard.css'
 import Participants from './Participants'
 import CreateTutorial from './CreateTutorial'
-import { people, initialCheckins } from './participantData'
+import { initialCheckins } from './participantData'
 
 const initialTutorials = [
     { id: 'data-structures', course: 'CSC 201', title: 'Data Structures, exam revision', schedule: 'Sat 4–6 PM', room: 'ETF 2', sessions: '4 in December', price: '5000', seats: '16', status: 'Published' },
@@ -86,10 +86,6 @@ function Layout({ title, children, back = false, dashboard = false }) {
             </main>
         </div>
     )
-}
-
-function Action({ to, children }) {
-    return <Link className="tu-action" to={to}>{children}</Link>
 }
 
 // Sample dashboard data, pending the backend payment API.
@@ -240,10 +236,6 @@ export function TutorCreate() {
             <CreateTutorial tutorials={tutorials} saveTutorials={save} />
         </Layout>
     )
-}
-
-function Person({ person, children }) {
-    return <article className="tu-person"><span className="tu-avatar">{person.name[0]}</span><div><strong>{person.name}</strong><small>{person.course} · {person.id}</small></div>{children}</article>
 }
 
 export function TutorParticipants() {

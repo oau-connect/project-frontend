@@ -1,7 +1,7 @@
 
 import { Link, useSearchParams, useNavigate } from 'react-router'
 import { tutors, classes } from '../data/tutorials'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { getBookings } from '../utils/bookings'
 import './TutorialDetails.css'
 import BottomNav from '../components/BottomNav'
@@ -35,26 +35,14 @@ function TutorialDetails({ checkoutId, background = false }) {
     const displayPrice = selectedClass?.price || selectedTutor.price
 
     // Check whether this class has already been booked.
-    const [joined, setJoined] = useState(() =>
+    const joined =
         selectedClass
             ? getBookings().some(
                 (booking) => booking.id === selectedClass.id
             )
             : false
-    )
 
     const [saved, setSaved] = useState(false)
-
-    // Keep the status correct if the selected class changes.
-    useEffect(() => {
-        setJoined(
-            selectedClass
-                ? getBookings().some(
-                    (booking) => booking.id === selectedClass.id
-                )
-                : false
-        )
-    }, [selectedClass?.id])
 
     function handleJoin() {
     if (!selectedClass || joined) return

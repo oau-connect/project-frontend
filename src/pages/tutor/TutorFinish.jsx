@@ -2,15 +2,9 @@ import './ScannerDialogs.css'
 import './NewsManager.css'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { people, initialCheckins } from './participantData'
+import { initialCheckins } from './participantData'
+import { readLocal, getRoster } from './tutorStorage'
 
-export function readLocal(key, fallback) {
-    try {
-        return JSON.parse(localStorage.getItem(key)) ?? fallback
-    } catch {
-        return fallback
-    }
-}
 
 function useLocal(key, fallback) {
     const [value, setValue] = useState(() => readLocal(key, fallback))
@@ -80,10 +74,6 @@ export function TutorialList({ tutorials, save }) {
     )
 }
 
-export function getRoster(id) {
-    const changes = readLocal('oc-roster-changes', {})[id] || {}
-    return (id === 'data-structures' ? people : []).filter(person => !changes[person.id]?.removed).map(person => ({ ...person, ...changes[person.id] }))
-}
 
 export function CheckIn({ mode }) {
     const [params] = useSearchParams()

@@ -56,7 +56,7 @@ export function Signup() {
     const navigate = useNavigate();
     const [role, setRole] = useState('student');
     const [showPassword, setShowPassword] = useState(false);
-    const [message, setMessage] = useState('');
+    const [message] = useState('');
     function handleSignup(event) {
         event.preventDefault();
         if (role === 'student') {
@@ -492,14 +492,14 @@ function IntroArtwork({ step }) {
         </div>}
         {step === 2 && <div className="intro-ticket-stack">
             <div className="intro-ticket-back">
-                <b>Tolu A.　 MTH 201</b>
-                <small>17:00　 Room 12</small>
+                <b>Tolu A.{'\u3000'} MTH 201</b>
+                <small>17:00{'\u3000'} Room 12</small>
                 <div className="intro-barcode" />
             </div>
             <div className="intro-ticket-front">
                 <header>
-                    <b>Tolu A.　 CSC 201</b>
-                    <small>Sat 16:00　 ETF 2</small>
+                    <b>Tolu A.{'\u3000'} CSC 201</b>
+                    <small>Sat 16:00{'\u3000'} ETF 2</small>
                 </header>
                 <div className="intro-code" aria-label="Decorative pass preview">{Array.from({ length: 121 }, (_, i) => <i key={i} style={{ background: ((i * 17 + i % 7 * 3) % 11) < 5 ? '#12142a' : 'white' }} />)}</div>
             </div>
@@ -523,7 +523,7 @@ function IntroArtwork({ step }) {
 export function Intro() {
     const navigate = useNavigate();
     const [step, setStep] = useState(0);
-    const [image, title, description] = introSlides[step];
+    const [, title, description] = introSlides[step];
     return <main className="intro-page">
         <div className="intro-art">
             <IntroArtwork step={step} />
