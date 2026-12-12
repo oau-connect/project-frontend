@@ -1,0 +1,115 @@
+.student-profile {
+    min-height: 100dvh;
+    padding-bottom: 100px;
+    background: #faf8f3;
+    color: #12142a;
+}
+.student-profile .profile-content {
+    max-width: 620px;
+    margin: auto;
+    padding: 28px 20px;
+}
+.student-identity {
+    text-align: center;
+    margin-bottom: 14px;
+}
+.student-identity .profile-user-avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 12px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #edeefa;
+    color: #2a2e9e;
+    font-size: 32px;
+}
+.student-identity h1 {
+    font-size: 24px;
+    margin: 0 0 5px;
+}
+.student-identity p {
+    font-size: 14px;
+    color: #73778d;
+}
+.student-pass-link {
+    display: block;
+    text-align: center;
+    background: #2a2e9e;
+    color: white;
+    padding: 15px;
+    border-radius: 30px;
+    font-weight: 600;
+}
+.student-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: white;
+    border: 1px solid #dedfee;
+    border-radius: 18px;
+    padding: 14px;
+    margin: 14px 0 20px;
+    text-align: center;
+}
+.student-stats div + div {
+    border-left: 1px solid #dedfee;
+}
+.student-stats span {
+    display: block;
+    font-size: 12px;
+    color: #73778d;
+}
+.student-stats strong {
+    font-size: 19px;
+}
+.student-profile .profile-section {
+    margin-bottom: 20px;
+}
+.student-profile .profile-section h3 {
+    font-size: 14px;
+    color: #73778d;
+    margin: 0 0 7px;
+    font-weight: 500;
+}
+.student-menu {
+    background: white;
+    border: 1px solid #dedfee;
+    border-radius: 18px;
+    overflow: hidden;
+}
+.student-profile .profile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: 0;
+    background: white;
+    color: #12142a;
+    padding: 16px;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+}
+.student-profile .profile-menu-item + .profile-menu-item {
+    border-top: 1px solid #ececf5;
+}
+.student-profile .profile-menu-item img {
+    width: 18px;
+    height: 18px;
+}
+.student-profile .profile-menu-item span {
+    margin-left: auto;
+    color: #73778d;
+    font-size: 12px;
+}
+.student-profile .student-logout {
+    color: #b8402a;
+}
+@media (min-width: 1000px) {
+    .student-profile {
+    margin-left: 248px;
+}
+    .student-profile .profile-content {
+    padding: 40px;
+}
+}

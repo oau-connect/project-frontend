@@ -1,0 +1,38 @@
+/* News-only styles, scoped to avoid affecting other tutor screens. */
+.oc-news-editor button, .oc-news-editor select, .oc-news-editor input, .oc-news-editor textarea {
+    font: inherit;
+    box-sizing: border-box;
+}
+.oc-news-editor button { cursor: pointer; }
+.oc-news-editor .tf-compose { display: flex; flex-direction: column; gap: 14px; }
+.oc-news-editor .tf-compose > header { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; }
+.oc-news-editor .tf-compose > header h2 { text-align: center; margin: 0; font-size: 18px; }
+.oc-news-editor .tf-compose > header > a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eeedf9; }
+.oc-news-editor .tf-author { align-items: center; }
+.oc-news-editor .tf-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.oc-news-editor .tf-post-title, .oc-news-editor .tf-post-body { border: 0; background: transparent; color: #12142a; margin-left: 52px; width: calc(100% - 52px); padding: 0; }
+.oc-news-editor .tf-post-title { font-size: 19px; font-weight: 700; }
+.oc-news-editor .tf-post-body { font-size: 16px; line-height: 1.5; min-height: 120px; resize: vertical; }
+.oc-news-editor .tf-attachments { display: flex; gap: 8px; margin-left: 52px; }
+.oc-news-editor .tf-attachments > label, .oc-news-editor .tf-attachments > button { display: grid; place-items: center; position: relative; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 13px; background: #eeedf9; color: #2a2e9e; overflow: hidden; cursor: pointer; }
+.oc-news-editor .tf-attachments input[type=file] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.oc-news-editor .tf-options { padding: 0 14px; border: 1px solid #e0dfeb; border-radius: 19px; background: white; }
+.oc-news-editor .tf-options label { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 60px; }
+.oc-news-editor .tf-options label:last-child { border-bottom: 0; }
+.oc-news-editor .tf-options label > span { flex: 1; font-weight: 600; }
+.oc-news-editor .tf-options select { border: 1px solid #dedbe9; border-radius: 10px; padding: 8px; background: #faf8f3; color: #12142a; max-width: 48%; }
+.oc-news-editor .tf-posts .tf-row button { border: 1px solid #dedbe9; border-radius: 20px; padding: 8px 16px; background: #eeedf9; color: #2a2e9e; }
+.oc-news-editor .tf-posts .tf-row .tf-danger { color: #b8402a; background: #fff5f2; }
+.oc-news-editor .tf-posts article { margin-top: 12px; padding: 18px; border-radius: 18px; overflow-wrap: anywhere; }
+.oc-news-editor button:focus-visible, .oc-news-editor select:focus-visible { outline: 2px solid #2a2e9e; outline-offset: 3px; }
+@media (max-width: 999px) {
+    .oc-news-editor .tf-compose { min-height: calc(100dvh - 40px); }
+    .oc-news-editor .tf-options { margin-top: auto; }
+    .oc-news-editor:not(.tf-show-posts) .tf-posts, .oc-news-editor.tf-show-posts .tf-compose { display: none; }
+}
+@media (min-width: 1000px) {
+    .oc-news-editor { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+    .oc-news-editor .tf-compose { padding: 24px; border-radius: 22px; }
+    .oc-news-editor .tf-post-body { min-height: 200px; }
+    .oc-news-editor .tf-posts-toggle { display: none; }
+}

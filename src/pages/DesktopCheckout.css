@@ -1,0 +1,59 @@
+.desktop-checkout-card {
+    background: white;
+    border: 1px solid #dedfee;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 20px 40px #12142a14;
+}
+.desktop-checkout-card > span,
+.desktop-checkout-card > p,
+.desktop-checkout-row small {
+    color: #73778d;
+    font-size: 14px;
+}
+.desktop-checkout-card h2 {
+    font-size: 40px;
+    letter-spacing: -1.5px;
+}
+.desktop-checkout-rows {
+    border: 1px solid #dedfee;
+    border-radius: 12px;
+    padding: 0 16px;
+    margin: 16px 0;
+}
+.desktop-checkout-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 0;
+}
+.desktop-checkout-row + .desktop-checkout-row {
+    border-top: 1px solid #dedfee;
+}
+.desktop-checkout-row img,
+.desktop-checkout-security img {
+    width: 16px;
+    height: 16px;
+}
+.desktop-checkout-row small,
+.desktop-checkout-row strong {
+    display: block;
+}
+.desktop-checkout-card button {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    min-height: 48px;
+    background: #2a2e9e;
+    color: white;
+    font-weight: 600;
+}
+.desktop-checkout-security {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    color: #73778d;
+    font-size: 14px;
+    line-height: 1.45;
+}

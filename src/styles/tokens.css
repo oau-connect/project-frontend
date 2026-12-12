@@ -1,0 +1,99 @@
+/* OAU Connect design tokens. Same names as the OAU Connect design system. Import once at the app root. */
+@import url('https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&display=swap');
+
+/* Gabarito has no naira glyph: this face draws only U+20A6 from the system font. */
+@font-face {
+  font-family: 'NairaSys';
+  src: local('SF Pro Display'), local('.SFUI-Semibold'), local('Segoe UI Semibold'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+  unicode-range: U+20A6;
+}
+
+:root {
+  --indigo-700: #2A2E9E; /* Brand. Primary buttons, links, active tab, selected states. White text on it: 10.6:1. */
+  --indigo-900: #1B1F57; /* Pressed primary, the deep end of glossy cards. */
+  --indigo-800: #2B2F66; /* Phone bezel and borders on night surfaces. */
+  --indigo-600: #3A42A6; /* Hover on primary; top of the primary button gradient. */
+  --indigo-500: #5A63CC; /* Charts and illustration accents only. Not for text. */
+  --indigo-400: #959DE3; /* Icons and labels on night or indigo surfaces. */
+  --indigo-300: #BBC1EE; /* Borders on tinted cards, outline button border. */
+  --indigo-200: #C9CCF2; /* Secondary text on indigo cards (6.8:1 on indigo-700). */
+  --indigo-100: #DDE0F6; /* Chips, avatar fallback, selected rows. */
+  --indigo-50: #EEF0FB; /* Tinted info panels and badge backgrounds. */
+  --paper: #FAF8F3; /* App background. Never pure white for the page. */
+  --surface: #FFFFFF; /* Cards, sheets, grouped lists, fields. */
+  --surface-sunken: #F7F6F2; /* Table headers, zebra rows. */
+  --sidebar: #EEECE7; /* Desktop sidebar. */
+  --night: #12142A; /* Body text; the pass card and dark surfaces. 17:1 on paper. */
+  --ink-secondary: #4A4C66; /* Secondary text. 7.9:1 on paper. */
+  --ink-tertiary: #6B6D85; /* Captions, placeholders, meta. 4.8:1 on paper. */
+  --line: #E6E4EE; /* Dividers and card borders. */
+  --gray-50: #F2F3F5; /* Neutral chip and disabled fill. */
+  --gray-100: #E6E7EA; /* Track of inactive progress. */
+  --gray-200: #DADBDF; /* Secondary button and field borders. */
+  --gray-300: #B9BBC2; /* Chevrons and disabled icons. Not for text. */
+  --gray-400: #8E9098; /* Sidebar section labels only (2.7:1 on sidebar: below AA, so never for information that isn't repeated elsewhere). */
+  --clay-500: #B8402A; /* Connection moments only: pass live, check-in, Join. White text 5.5:1. */
+  --clay-400: #D9634B; /* Top of the clay button gradient. */
+  --clay-50: #FBEDEA; /* Never used for text; reserved tint. */
+  --success-500: #0F7A3E; /* Paid, checked in, Let them in. 4.7:1 on success-50. */
+  --success-300: #8FE0AE; /* Positive delta on indigo cards. */
+  --success-50: #E3F2E9; /* Paid pill and success panels. */
+  --error-500: #C62828; /* Failed, not allowed, field errors. 5.5:1 on surface. */
+  --error-50: #FBEDEA; /* Failed pill background. */
+  --warning-500: #8A5A00; /* Pending text. 5.4:1 on warning-50. */
+  --warning-50: #FFF4D6; /* Pending pill background. */
+  --focus: #2A2E9E40; /* Focus ring: 3px outside the control. */
+  --font-display: 'NairaSys', 'Gabarito', Arial, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-ui-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-sheet: 22px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(18,20,42,0.04), 0 8px 24px rgba(18,20,42,0.05);
+  --shadow-raised: 0 1px 2px rgba(18,20,42,0.05), 0 20px 48px rgba(18,20,42,0.10);
+  --shadow-sheet: 0 30px 80px rgba(12,14,34,0.35);
+  --shadow-glossy: inset 0 1.5px 0 rgba(255,255,255,0.5), inset 0 -3px 0 rgba(0,0,0,0.18), 0 24px 44px rgba(12,14,34,0.28), 0 4px 10px rgba(12,14,34,0.18);
+  --tap-min: 44px;
+  --button-h: 52px;
+  --button-h-desktop: 40px;
+  --field-h: 52px;
+  --row-h: 56px;
+  --tabbar-h: 83px;
+  --sidebar-w: 248px;
+  --toolbar-h: 56px;
+  --app-max: 430px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+}
+
+body { margin: 0; font-family: var(--font-ui); background: var(--paper); color: var(--night); -webkit-font-smoothing: antialiased; }
+.amount { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.large-title { font-family: var(--font-ui-display); font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.025em; }
+.title-1 { font-family: var(--font-ui-display); font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.title-2 { font-family: var(--font-ui-display); font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.015em; }
+.headline { font-family: var(--font-ui); font-size: 17px; line-height: 22px; font-weight: 600; }
+.body { font-family: var(--font-ui); font-size: 16px; line-height: 22px; font-weight: 400; }
+.callout { font-family: var(--font-ui); font-size: 15px; line-height: 20px; font-weight: 600; }
+.subhead { font-family: var(--font-ui); font-size: 14px; line-height: 20px; font-weight: 400; }
+.footnote { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 400; }
+.caption { font-family: var(--font-ui); font-size: 12px; line-height: 16px; font-weight: 500; }
+.amount-xl { font-family: var(--font-display); font-size: 42px; line-height: 46px; font-weight: 700; letter-spacing: -0.02em; }
+.amount-lg { font-family: var(--font-display); font-size: 26px; line-height: 30px; font-weight: 700; }
+.amount-md { font-family: var(--font-display); font-size: 17px; line-height: 22px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
