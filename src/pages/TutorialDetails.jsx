@@ -7,6 +7,12 @@ import './TutorialDetails.css'
 import BottomNav from '../components/BottomNav'
 import DesktopCheckout from './DesktopCheckout'
 
+// Draws an icon from the brand pack in the current text colour
+function BrandIcon({ name }) {
+    const style = { '--icon': `url(/brand/icons/${name}.svg)` }
+    return <span className="brand-icon" style={style} aria-hidden="true" />
+}
+
 function TutorialDetails({ checkoutId, background = false }) {
     const [searchParams] = useSearchParams()
 
@@ -65,7 +71,7 @@ function TutorialDetails({ checkoutId, background = false }) {
                         className="circle-button"
                         onClick={() => navigate(-1)}
                     >
-                        ‹
+                        <BrandIcon name="chevron-left" />
                     </button>
 
                     <div>
@@ -86,7 +92,7 @@ function TutorialDetails({ checkoutId, background = false }) {
                             }}
                             aria-label="Share tutorial"
                         >
-                            ↥
+                            <BrandIcon name="share" />
                         </button>
 
                         <button
@@ -94,7 +100,7 @@ function TutorialDetails({ checkoutId, background = false }) {
                             onClick={() => setSaved(!saved)}
                             aria-label="Save tutorial"
                         >
-                            {saved ? '♥' : '♡'}
+                            {saved ? '♥' : <BrandIcon name="heart" />}
                         </button>
                     </div>
                 </div>
@@ -111,7 +117,7 @@ function TutorialDetails({ checkoutId, background = false }) {
                     {displayCourse} · For your course
                 </span>
 
-                <h1>{displayTitle}{selectedClass?.id === 'data-structures' && <span className="desktop-only-detail">, exam revision</span>}</h1>
+                <h1>{selectedClass?.longTitle || displayTitle}</h1>
 
                 <section className="tutor-profile">
                     <img
@@ -122,7 +128,7 @@ function TutorialDetails({ checkoutId, background = false }) {
 
                     <div>
                         <h2>{selectedTutor.name}</h2>
-                        <p>{selectedTutor.course} · tutor</p>
+                        <p>{selectedTutor.level || selectedTutor.course} · tutor</p>
                     </div>
 
                     <Link
@@ -135,33 +141,31 @@ function TutorialDetails({ checkoutId, background = false }) {
 
                 <section className="detail-stats">
                     <article>
-                        <span>▦</span>
-                        <h3>
-                            {selectedClass?.duration || '4 sessions'}
-                        </h3>
-                        <p>
-                            {selectedClass
-                                ? `${selectedClass.date} Dec`
-                                : 'Saturdays in Dec'}
-                        </p>
+                        <BrandIcon name="calendar" />
+                        <h3>{selectedClass?.sessions || selectedClass?.duration || '4 sessions'}</h3>
+                        <p>{selectedClass?.sessionDays || `${selectedClass?.date || 13} Dec`}</p>
                     </article>
 
                     <article>
-                        <span>◷</span>
-                        <h3>
-                            {selectedClass?.time || '4–6 PM'}
-                        </h3>
+                        <BrandIcon name="clock" />
+                        <h3>{selectedClass?.timeRange || selectedClass?.time || '4–6 PM'}</h3>
                         <p>
-                            {selectedClass?.venue || 'ETF 2'}
+                            <span className="mobile-only-detail">{selectedClass?.venue || 'ETF 2'}</span>
+                            <span className="desktop-only-detail">{selectedClass?.duration || '2 hrs'} each</span>
                         </p>
                     </article>
 
+                    {/* Only the desktop design has a separate room card */}
+                    <article className="desktop-only-detail">
+                        <BrandIcon name="location" />
+                        <h3>{selectedClass?.venue || 'ETF 2'}</h3>
+                        <p>{selectedClass?.faculty || 'Room'}</p>
+                    </article>
+
                     <article>
-                        <span>♧</span>
-                        <h3>
-                            {selectedClass?.seats || '4 left'}
-                        </h3>
-                        <p>Available seats</p>
+                        <BrandIcon name="seat" />
+                        <h3>{selectedClass?.seats || '4 left'}</h3>
+                        <p>{selectedClass?.totalSeats ? `of ${selectedClass.totalSeats} seats` : 'Available seats'}</p>
                     </article>
                 </section>
 
@@ -200,9 +204,9 @@ function TutorialDetails({ checkoutId, background = false }) {
                 <div>
                     <h2>{displayPrice}</h2>
                     <p>
-                        {selectedClass
+                        {selectedClass && !selectedClass.sessions
                             ? `${selectedClass.duration} session`
-                            : '4 sessions'}
+                            : 'for 4 sessions'}
                         {' '}· Novac fee at checkout
                     </p>
                 </div>

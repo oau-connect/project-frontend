@@ -150,10 +150,38 @@ export function CheckIn({ mode }) {
     )
     const manualContent = (
         <div className="tf-manual">
-            <h2>Check in by name</h2><p>{course} · {count} in</p>
-            <label className="tf-search"><Icon name="search" /><input placeholder="Name or matric number" value={search} onChange={event => setSearch(event.target.value)} /></label>
+            <div className="tf-manual-title">
+                <h2>Check in by name</h2>
+                <p>{course} · {tutorial?.schedule || 'Sat 16:00'} · {count} of {tutorial?.seats || roster.length} in</p>
+            </div>
+
+            <label className="tf-search">
+                <Icon name="search" />
+                <input placeholder="Name or matric number" value={search} onChange={event => setSearch(event.target.value)} />
+            </label>
             <p className="tf-muted">{matches.length} students match</p>
-            <div className="tf-card">{matches.map(student => <div className="tf-person" key={student.id}><span className="tf-avatar">{student.name[0]}</span><div><strong>{student.name}</strong><small>{student.course} · {student.matric}</small></div><button disabled={checked.includes(student.id)} onClick={() => check(student)}>{checked.includes(student.id) ? 'Checked in' : student.paid ? 'Check in' : 'Not paid'}</button></div>)}</div>
+
+            <div className="tf-card">
+                {matches.map(student => {
+                    const isCheckedIn = checked.includes(student.id)
+                    let label = student.paid ? 'Check in' : 'Not paid'
+                    if (isCheckedIn) label = 'Checked in'
+
+                    return (
+                        <div className="tf-person" key={student.id}>
+                            <span className="tf-avatar">{student.name[0]}</span>
+                            <div>
+                                <strong>{student.name}</strong>
+                                <small>{student.course} · {student.matric}</small>
+                            </div>
+                            <button className={label === 'Not paid' ? 'not-paid' : ''} disabled={isCheckedIn} onClick={() => check(student)}>
+                                {label}
+                            </button>
+                        </div>
+                    )
+                })}
+            </div>
+
             <p className="tf-muted">Ask to see their student ID if the face doesn’t match.</p>
         </div>
     )
@@ -161,7 +189,7 @@ export function CheckIn({ mode }) {
         <div className="tf-result"><img src="/brand/badges/camera-blocked.jpg" alt="" /><h1>Camera access is off</h1><p>OAU Connect needs the camera to scan passes. Nothing is recorded.</p><div className="tf-card"><p>1. Tap the lock icon next to the web address.</p><p>2. Open Permissions, then Camera.</p><p>3. Choose Allow, then come back and tap Try again.</p></div><button className="tf-primary" onClick={start}>Try again</button><Link to={manual}>Check in by name instead</Link></div>
     )
     const content = mode === 'manual' ? manualContent : mode === 'result' ? result : blockedContent
-    if (mode !== 'scanner' || blocked) return <section className="tf-check-page">{desktop ? <Modal title={course} close={close}>{content}</Modal> : <><button onClick={close} aria-label="Back"><Icon name="chevron-left" /></button>{content}</>}</section>
+    if (mode !== 'scanner' || blocked) return <section className="tf-check-page">{desktop ? <Modal title={course} close={close}>{content}</Modal> : <><button className="tf-back" onClick={close} aria-label="Back"><Icon name="chevron-left" /></button>{content}</>}</section>
     return (
         <section className="tf-scanner">
             <div className="tf-camera">

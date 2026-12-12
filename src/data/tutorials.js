@@ -2,7 +2,7 @@ export const tutors = [
     {
         id: 'femi',
         name: 'Femi O.',
-        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+        image: '/images/tutors/femi.jpg',
         course: 'CSC 201',
         time: 'Sun 2 PM',
         price: '₦3,000',
@@ -15,7 +15,7 @@ export const tutors = [
     {
         id: 'amaka',
         name: 'Amaka N.',
-        image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+        image: '/images/tutors/amaka.jpg',
         course: 'MTH 201',
         time: 'Tue 5 PM',
         price: '₦4,000',
@@ -28,7 +28,8 @@ export const tutors = [
     {
         id: 'dayo',
         name: 'Dayo Bello',
-        image: 'https://images.unsplash.com/photo-1588178454780-441fa5b99fa5?auto=format&fit=crop&w=400&q=80',
+        level: '400L Computer Science',
+        image: '/images/tutors/dayo.jpg',
         course: 'CSC 201',
         time: 'Sat 4 PM · ETF 2',
         price: '₦5,000',
@@ -62,6 +63,13 @@ export const classes = [
         time: '16:00',
         duration: '2 hrs',
         title: 'Data Structures',
+        // Extra details shown on the tutorial page
+        longTitle: 'Data Structures, exam revision',
+        sessions: '4 sessions',
+        sessionDays: 'Saturdays in Dec',
+        timeRange: '4–6 PM',
+        totalSeats: 16,
+        faculty: 'Faculty of Technology',
         tutor: 'Dayo B.',
         venue: 'ETF 2',
         price: '₦5,000',

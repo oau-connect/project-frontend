@@ -36,3 +36,6 @@
     .oc-news-editor .tf-post-body { min-height: 200px; }
     .oc-news-editor .tf-posts-toggle { display: none; }
 }
+
+/* "My posts and drafts" looks like a text link, not a plain browser button */
+.tf-posts-toggle { width: 100%; padding: 12px; border: 0; background: transparent; color: #2a2e9e; font: inherit; font-weight: 600; cursor: pointer; }
