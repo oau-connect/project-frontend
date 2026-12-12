@@ -1,3 +1,4 @@
+import { getUser } from '../utils/account'
 import { Link } from 'react-router'
 
 function DesktopPass({ pass }) {
@@ -41,7 +42,7 @@ function DesktopPass({ pass }) {
                         <p>Live code not available</p>
                     </div>
                     <div className="desktop-pass-meta">
-                        <div><small>Student</small><span>Tolu Adeyemi</span></div>
+                        <div><small>Student</small><span>{getUser('student').name}</span></div>
                         <div><small>Date</small><span>{pass.date} Dec · {pass.time}</span></div>
                         <div><small>{pass.demo ? 'Demo amount' : 'Amount'}</small><span>{pass.price}</span></div>
                     </div>

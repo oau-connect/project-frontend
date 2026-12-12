@@ -1,15 +1,9 @@
+import { getUser } from '../utils/account'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import BottomNav from '../components/BottomNav'
 import './LivePass.css'
 
-function readProfile() {
-    try {
-        return JSON.parse(localStorage.getItem('oau-connect-student-profile')) || {}
-    } catch {
-        return {}
-    }
-}
 
 function TicketField({ label, value }) {
     return (
@@ -21,10 +15,10 @@ function TicketField({ label, value }) {
 }
 
 function LivePass({ booking, onClose }) {
-    const [profile] = useState(readProfile)
+    const [profile] = useState(() => getUser('student'))
     const [online, setOnline] = useState(navigator.onLine)
     const [now, setNow] = useState(() => new Date())
-    const name = profile.name || 'Tolu Adeyemi'
+    const name = profile.name
     const expired = booking.status === 'Completed' || (
         booking.expiresAt && Date.parse(booking.expiresAt) <= now.getTime()
     )

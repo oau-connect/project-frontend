@@ -1,9 +1,16 @@
+import { getCurrentAccount } from './account'
 const STORAGE_KEY = 'oau-connect-bookings'
+
+// Each student account has its own bookings
+function storageKey() {
+    const account = getCurrentAccount('student')
+    return account ? `${STORAGE_KEY}:${account.email}` : STORAGE_KEY
+}
 
 export function getBookings() {
     try {
         const bookings = JSON.parse(
-            localStorage.getItem(STORAGE_KEY)
+            localStorage.getItem(storageKey())
         )
 
         return Array.isArray(bookings) ? bookings : []
@@ -33,7 +40,7 @@ export function addBooking(booking) {
     ]
 
     localStorage.setItem(
-        STORAGE_KEY,
+        storageKey(),
         JSON.stringify(updatedBookings)
     )
 
@@ -47,5 +54,5 @@ export function getBooking(id) {
 }
 
 export function clearBookings() {
-    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(storageKey())
 }

@@ -1,3 +1,4 @@
+import { getUser } from '../utils/account';
 import { NavLink, Link } from 'react-router';
 import './BottomNav.css';
 const items = [['Home', 'home', '/'], ['Tutorials', 'tutorials', '/tutorials'], ['Week', 'calendar', '/week'], ['Pass', 'pass', '/pass'], ['Me', 'profile', '/profile']];
@@ -13,8 +14,8 @@ export default function BottomNav() {
                 <BrandIcon name={icon} />
             </span>
             <span className="oc-mobile-label">{label}</span>
-            <span className="oc-desktop-label">{label === 'Week' ? 'My week' : label === 'Me' ? 'Tolu Adeyemi' : label}</span>
-            {label === 'Me' && <small className="oc-desktop-label">200L Computer Science</small>}
+            <span className="oc-desktop-label">{label === 'Week' ? 'My week' : label === 'Me' ? getUser('student').name : label}</span>
+            {label === 'Me' && <small className="oc-desktop-label">{getUser('student').level} {getUser('student').department}</small>}
         </NavLink>)}
         <div className="oc-campus-links">
             <span className="oc-sidebar-label">Campus</span>

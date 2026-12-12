@@ -1,3 +1,4 @@
+import { getUser, logOut, updateAccount } from '../../utils/account'
 import './ScannerDialogs.css'
 import './NewsManager.css'
 import { useEffect, useRef, useState } from 'react'
@@ -290,8 +291,8 @@ export function NewsManager() {
                 <div className="tf-author">
                     {readLocal('oc-tutor-account', {}).photo ? (
                         <img className="tf-avatar" src={readLocal('oc-tutor-account', {}).photo} alt="" />
-                    ) : <span className="tf-avatar">{(readLocal('oc-tutor-account', {}).name || 'Dayo Bello')[0]}</span>}
-                    <strong>{readLocal('oc-tutor-account', {}).name || 'Dayo Bello'} <span>→ {form.audience}</span></strong>
+                    ) : <span className="tf-avatar">{getUser('tutor').firstName[0]}</span>}
+                    <strong>{getUser('tutor').name} <span>→ {form.audience}</span></strong>
                 </div>
                 <input className="tf-post-title" placeholder="Post title" value={form.title} onChange={event => update('title', event.target.value)} />
                 <textarea className="tf-post-body" placeholder="Write your update…" value={form.body} onChange={event => update('body', event.target.value)} />
@@ -326,14 +327,26 @@ export function NewsManager() {
 }
 
 export function Account() {
-    const [profile, save] = useLocal('oc-tutor-account', { name: 'Dayo Bello', bio: 'I break CSC 201 into small, exam-style problems. Saturday classes, past questions included.', notifications: true })
+    const [profile, setProfile] = useState(() => ({
+        bio: 'I break CSC 201 into small, exam-style problems. Saturday classes, past questions included.',
+        notifications: true,
+        ...getUser('tutor'),
+    }))
+
+    // Save changes to the logged-in tutor's account
+    function save(changes) {
+        const [firstName, ...others] = changes.name.trim().split(' ')
+        const updated = { ...changes, firstName, lastName: others.join(' ') }
+        updateAccount('tutor', updated)
+        setProfile(updated)
+    }
     const [editing, setEditing] = useState(false)
     const [draft, setDraft] = useState(profile)
     const [notice, setNotice] = useState('')
-    const courses = [...new Set(['CSC 201', 'CSC 205', ...readLocal('oc-tutor-courses', [])])]
+    const courses = [...new Set([...(profile.courses || ['CSC 201', 'CSC 205']), ...readLocal('oc-tutor-courses', [])])]
     return (
         <section className="tf-account">
-            <div className="tf-author">{profile.photo ? <img className="tf-avatar" src={profile.photo} alt="" /> : <span className="tf-avatar">{profile.name[0]}</span>}<div><h1>{profile.name}</h1><p>400L Computer Science · tutor</p></div></div>
+            <div className="tf-author">{profile.photo ? <img className="tf-avatar" src={profile.photo} alt="" /> : <span className="tf-avatar">{profile.name[0]}</span>}<div><h1>{profile.name}</h1><p>{profile.department} · tutor</p></div></div>
             <div className="tf-chips">{courses.map(course => <span key={course}>{course}</span>)}</div>
             <div className="tf-card"><small>Bio</small><p>{profile.bio}</p></div>
             <div className="tf-card tf-options">
@@ -341,7 +354,7 @@ export function Account() {
                 <button onClick={() => setNotice('Novac account connection is not available yet.')}>Payments <span>Via Novac</span><Icon name="chevron-right" /></button>
                 <button onClick={() => save({ ...profile, notifications: !profile.notifications })}>Notifications <span>{profile.notifications ? 'On' : 'Off'}</span><Icon name="chevron-right" /></button>
                 <button onClick={() => setNotice('Support contact has not been configured.')}>Help and support <Icon name="chevron-right" /></button>
-                <Link to="/login" className="tf-danger">Log out <Icon name="chevron-right" /></Link>
+                <Link to="/login" className="tf-danger" onClick={() => logOut('tutor')}>Log out <Icon name="chevron-right" /></Link>
             </div>
             <p role="status">{notice}</p>
             {editing && <Modal title="Edit profile" close={() => setEditing(false)}><form className="tf-edit" onSubmit={event => { event.preventDefault(); save(draft); setEditing(false) }}><label>Name<input required value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })} /></label><label>Bio<textarea value={draft.bio} onChange={event => setDraft({ ...draft, bio: event.target.value })} /></label><label>Profile photo<input type="file" accept="image/*" onChange={event => { const file = event.target.files[0]; if (!file || file.size > 500000) { setNotice('Choose an image under 500 KB.'); return } const reader = new FileReader(); reader.onload = () => setDraft(old => ({ ...old, photo: reader.result })); reader.readAsDataURL(file) }} /></label><button className="tf-primary">Save profile</button></form></Modal>}

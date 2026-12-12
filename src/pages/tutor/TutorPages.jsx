@@ -1,3 +1,4 @@
+import { getUser } from '../../utils/account'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import './TutorPages.css'
@@ -63,8 +64,8 @@ function Layout({ title, children, back = false, dashboard = false }) {
                     <Link to="/tutor/tutorials">CSC 205 · Wed</Link>
                 </div>
                 <Link className="tu-nav-profile" to="/tutor/account">
-                    <span className="tu-avatar">D</span>
-                    <div><strong>Dayo Bello</strong><small>Tutor · CSC 201, 205</small></div>
+                    <span className="tu-avatar">{getUser('tutor').firstName[0]}</span>
+                    <div><strong>{getUser('tutor').name}</strong><small>Tutor · CSC 201, 205</small></div>
                     <Icon name="settings" />
                 </Link>
             </nav>
@@ -115,10 +116,10 @@ export function TutorDashboard() {
             <section className="tu-hero">
                 <div className="tu-hero-top">
                     <span>Tutor</span>
-                    <Link to="/tutor/account" aria-label="Tutor profile" className="tu-avatar">D</Link>
+                    <Link to="/tutor/account" aria-label="Tutor profile" className="tu-avatar">{getUser('tutor').firstName[0]}</Link>
                 </div>
                 <small>Today · CSC 201 at 16:00 · ETF 2</small>
-                <h1>Hi, Dayo</h1>
+                <h1>Hi, {getUser('tutor').firstName}</h1>
                 <p className="tu-hero-summary">14 of 16 students have paid. Doors open at 15:45.</p>
                 <div className="tu-desktop-actions">
                     <Link className="tu-action" to="/tutor/scanner">

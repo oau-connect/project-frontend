@@ -1,3 +1,4 @@
+import { getUser } from '../utils/account'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import BottomNav, { BrandIcon } from '../components/BottomNav'
@@ -50,17 +51,6 @@ const fullDays = [
 
 // Retrieve the student's saved profile
 
-function readProfile() {
-  try {
-    const savedProfile = localStorage.getItem(
-      'oau-connect-student-profile'
-    )
-
-    return JSON.parse(savedProfile) || {}
-  } catch {
-    return {}
-  }
-}
 
 
 function Home() {
@@ -71,7 +61,7 @@ function Home() {
   // Student information and bookings
 
   const [bookings] = useState(getBookings)
-  const [profile] = useState(readProfile)
+  const [profile] = useState(() => getUser('student'))
 
   const booking = bookings.find(
     (item) => item.status === 'Upcoming'
@@ -157,7 +147,7 @@ function Home() {
           className="oc-home-avatar"
           to="/profile"
         >
-          T
+          {profile.firstName[0]}
         </Link>
 
 
@@ -204,8 +194,8 @@ function Home() {
 
           <h1>
             {booking
-              ? 'Good afternoon, Tolu'
-              : 'Hi, Tolu'}
+              ? `Good afternoon, ${profile.firstName}`
+              : `Hi, ${profile.firstName}`}
           </h1>
 
           <p className="oc-home-date">
@@ -226,7 +216,7 @@ function Home() {
 
               <div>
 
-                <strong>Welcome, Tolu</strong>
+                <strong>Welcome, {profile.firstName}</strong>
 
                 <p>
                   You’re set up with {profile.courses?.length || 0} courses.

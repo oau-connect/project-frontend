@@ -1,3 +1,4 @@
+import { getUser } from '../../utils/account'
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import './CreateTutorial.css'
@@ -40,7 +41,7 @@ function Preview({ form }) {
             </div>
             <div className="ct-preview-body">
                 <h3>{form.title || 'Tutorial title'}</h3>
-                <p className="ct-tutor"><span>D</span> Dayo Bello</p>
+                <p className="ct-tutor"><span>{getUser('tutor').firstName[0]}</span> {getUser('tutor').name}</p>
                 <p>{form.start}–{form.end} · {form.room || 'Room not set'}</p>
                 <footer><strong>{money(form.price)}</strong><span>{form.seats === 'unlimited' ? 'Unlimited seats' : `${form.seats} seats`}</span></footer>
             </div>

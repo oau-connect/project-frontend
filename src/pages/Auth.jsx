@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router';
+import { createAccount, getUser, logIn, updateAccount } from '../utils/account';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import './Auth.css';
@@ -56,15 +58,19 @@ export function Signup() {
     const navigate = useNavigate();
     const [role, setRole] = useState('student');
     const [showPassword, setShowPassword] = useState(false);
-    const [message] = useState('');
-    function handleSignup(event) {
+    const [message, setMessage] = useState('');
+    async function handleSignup(event) {
         event.preventDefault();
-        if (role === 'student') {
-            navigate('/onboarding');
+        const details = Object.fromEntries(new FormData(event.target));
+
+        const created = await createAccount({ ...details, role });
+        if (!created) {
+            setMessage('This email already has an account. Please log in.');
+            return;
         }
-        else {
-            navigate('/tutor/setup');
-        }
+
+        // Students and tutors each go to their own setup
+        navigate(role === 'student' ? '/student-onboarding' : '/tutor-setup');
     }
     return (<main className="auth-page">
         <header className="auth-page-header">
@@ -93,29 +99,34 @@ export function Signup() {
             </button>
         </div>
         <form className="auth-form signup-form" onSubmit={handleSignup}>
+            <div className="name-row">
             <label>
-                Full name
-
-                <input type="text" placeholder="Your full name" required />
+                First name
+                <input name="firstName" type="text" placeholder="Tolu" required />
             </label>
+            <label>
+                Last name
+                <input name="lastName" type="text" placeholder="Adeyemi" required />
+            </label>
+            </div>
             <label>
                 Email
 
-                <input type="email" placeholder="you@example.com" required />
+                <input name="email" type="email" placeholder="you@example.com" required />
             </label>
             <label>
                 Phone number
 
                 <div className="phone-input">
                     <span>+234</span>
-                    <input type="tel" placeholder="801 234 5678" required />
+                    <input name="phone" type="tel" placeholder="801 234 5678" required />
                 </div>
             </label>
             <label>
                 Password
 
                 <div className="password-input">
-                    <input type={showPassword ? 'text' : 'password'} placeholder="At least 8 characters" minLength={8} required />
+                    <input name="password" type={showPassword ? 'text' : 'password'} placeholder="At least 8 characters" minLength={8} required />
                     <button type="button" onClick={() => setShowPassword(!showPassword)}>
                         {showPassword ? 'Hide' : 'Show'}
                     </button>
@@ -136,9 +147,16 @@ export function Login() {
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
     const [message, setMessage] = useState('');
-    function handleLogin(event) {
+    async function handleLogin(event) {
         event.preventDefault();
-        setMessage('Login will be enabled when the authentication backend is connected.');
+        const form = new FormData(event.target);
+
+        const account = await logIn(form.get('login'), form.get('password'));
+        if (!account) {
+            setMessage('Wrong details, or no account yet on this browser.');
+            return;
+        }
+        navigate(account.role === 'tutor' ? '/tutor/dashboard' : '/');
     }
     return (<main className="auth-page login-page">
         <button className="auth-back-button" onClick={() => navigate(-1)} aria-label="Go back">
@@ -153,13 +171,13 @@ export function Login() {
             <label>
                 Email or phone number
 
-                <input type="text" placeholder="you@example.com" required />
+                <input name="login" type="text" placeholder="you@example.com" required />
             </label>
             <label>
                 Password
 
                 <div className="password-input">
-                    <input type={showPassword ? 'text' : 'password'} placeholder="Enter your password" required />
+                    <input name="password" type={showPassword ? 'text' : 'password'} placeholder="Enter your password" required />
                     <button type="button" onClick={() => setShowPassword(!showPassword)}>
                         {showPassword ? 'Hide' : 'Show'}
                     </button>
@@ -236,6 +254,7 @@ export function StudentOnboarding() {
     const [faculty, setFaculty] = useState('');
     const [department, setDepartment] = useState('');
     const [level, setLevel] = useState('');
+    const [matric, setMatric] = useState('');
     const [selectedCourses, setSelectedCourses] = useState([]);
     const [search, setSearch] = useState('');
     const availableDepartments = departments[faculty] || [
@@ -254,7 +273,7 @@ export function StudentOnboarding() {
             setSearch('');
             setStep(2);
         }
-        else if (step === 2 && department && level) {
+        else if (step === 2 && department && level && matric.trim()) {
             setSearch('');
             setStep(3);
         }
@@ -263,9 +282,10 @@ export function StudentOnboarding() {
                 faculty,
                 department,
                 level,
+                matric: matric.trim().toUpperCase(),
                 courses: selectedCourses,
             };
-            localStorage.setItem('oau-connect-student-profile', JSON.stringify(profile));
+            updateAccount('student', profile);
             navigate('/notifications-setup');
         }
     }
@@ -331,6 +351,9 @@ export function StudentOnboarding() {
                     {item}
                 </button>))}
             </div>
+
+            <h3 className="onboarding-label">Matric number</h3>
+            <input className="onboarding-search" placeholder="e.g. CSC/2024/118" value={matric} onChange={(event) => setMatric(event.target.value)} />
         </section>)}
         {step === 3 && (<section className="onboarding-content">
             <div className="onboarding-heading">
@@ -367,7 +390,7 @@ export function StudentOnboarding() {
         </section>)}
         <footer className="onboarding-footer">
             <button className="auth-primary-button" disabled={(step === 1 && !faculty) ||
-                (step === 2 && (!department || !level))} onClick={continueStep}>
+                (step === 2 && (!department || !level || !matric.trim()))} onClick={continueStep}>
                 {step === 3 ? 'Finish' : 'Continue'}
             </button>
         </footer>
@@ -376,7 +399,7 @@ export function StudentOnboarding() {
 export function TutorSetup() {
     const navigate = useNavigate();
     const [photo, setPhoto] = useState('');
-    const [name, setName] = useState('');
+    const [name, setName] = useState(() => getUser('tutor').name);
     const [department, setDepartment] = useState('');
     const [courses, setCourses] = useState(['CSC 201', 'CSC 205']);
     const [courseInput, setCourseInput] = useState('');
@@ -393,8 +416,9 @@ export function TutorSetup() {
     }
     function saveTutorProfile(event) {
         event.preventDefault();
-        localStorage.setItem('oau-connect-tutor-profile', JSON.stringify({ name, department, courses, bio }));
-        navigate('/notifications-setup');
+        const [firstName, ...others] = name.trim().split(' ');
+        updateAccount('tutor', { firstName, lastName: others.join(' '), department, courses, bio });
+        navigate('/notifications-setup', { state: { role: 'tutor' } });
     }
     return (<main className="auth-page tutor-setup-page">
         <button className="auth-back-button" onClick={() => navigate('/signup')}>
@@ -539,6 +563,8 @@ export function Intro() {
 }
 export function NotificationSetup() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const home = location.state?.role === 'tutor' ? '/tutor/dashboard' : '/';
     async function enableNotifications() {
         if ('Notification' in window) {
             try {
@@ -548,14 +574,14 @@ export function NotificationSetup() {
                 console.error(error);
             }
         }
-        navigate('/');
+        navigate(home);
     }
     return (<main className="notification-screen">
         <header className="notification-topbar">
             <div className="notification-progress">
                 {[1, 2, 3, 4].map((item) => (<span key={item} />))}
             </div>
-            <button className="notification-not-now" onClick={() => navigate('/')}>
+            <button className="notification-not-now" onClick={() => navigate(home)}>
                 Not now
             </button>
         </header>

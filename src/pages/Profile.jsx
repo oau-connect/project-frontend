@@ -1,21 +1,15 @@
+import { getUser, logOut } from '../utils/account'
 import { Link, useNavigate } from 'react-router'
 import { getBookings } from '../utils/bookings'
 import BottomNav from '../components/BottomNav'
 import './Profile.css'
 
-function readProfile() {
-    try {
-        return JSON.parse(localStorage.getItem('oau-connect-student-profile')) || {}
-    } catch {
-        return {}
-    }
-}
 
 function Profile() {
     const navigate = useNavigate()
-    const profile = readProfile()
+    const profile = getUser('student')
     const bookings = getBookings()
-    const name = profile.name || 'Tolu Adeyemi'
+    const name = profile.name
     const total = bookings.reduce((sum, item) => sum + (Number(String(item.price).replace(/[^0-9.]/g, '')) || 0), 0)
     const rows = [
         { icon: 'document', title: 'My courses', value: profile.courses?.join(', ') || 'Not set', to: '/student-onboarding' },
@@ -30,7 +24,7 @@ function Profile() {
                 <header className="student-identity">
                     <div className="profile-user-avatar">{name.charAt(0)}</div>
                     <h1>{name}</h1>
-                    <p>{profile.level || '200L'} {profile.department || 'Computer Science'}</p>
+                    <p>{[`${profile.level || ''} ${profile.department || ''}`.trim(), profile.matric].filter(Boolean).join(' · ')}</p>
                 </header>
                 <Link className="student-pass-link" to="/pass">Show my pass</Link>
                 <section className="student-stats">
@@ -59,7 +53,7 @@ function Profile() {
                     <h3>Support</h3>
                     <div className="student-menu">
                         <button className="profile-menu-item" disabled>Help and feedback</button>
-                        <button className="profile-menu-item student-logout" onClick={() => navigate('/login')}>Log out</button>
+                        <button className="profile-menu-item student-logout" onClick={() => { logOut('student'); navigate('/login') }}>Log out</button>
                     </div>
                 </section>
             </main>

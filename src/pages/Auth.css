@@ -1449,3 +1449,7 @@
     transform: rotate(9deg);
     background: #777bc9;
 }
+
+/* First and last name side by side */
+.name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.name-row input { min-width: 0; width: 100%; }
