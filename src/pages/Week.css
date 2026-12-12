@@ -1,0 +1,333 @@
+
+.week-page {
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+.week-content {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.week-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.week-header h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.week-header span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.week-date-selector {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 40px;
+  margin-bottom: 32px;
+}
+
+.week-date {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  border-radius: 30px;
+  padding: 12px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text);
+}
+
+.week-date span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.week-date strong {
+  font-size: 19px;
+}
+
+.week-date.selected {
+  background: var(--color-primary);
+  color: white;
+}
+
+.week-date.selected span {
+  color: #d9d9ff;
+}
+
+.week-schedule {
+  padding-top: 8px;
+}
+
+.timeline {
+  position: relative;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 82px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  background: #dedfff;
+  border-radius: 10px;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 65px 35px 1fr;
+  align-items: start;
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.timeline-time {
+  color: var(--color-muted);
+  font-size: 14px;
+  padding-top: 20px;
+}
+
+.timeline-marker {
+  display: flex;
+  justify-content: center;
+  padding-top: 25px;
+  z-index: 1;
+}
+
+.timeline-marker span {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #b9bdf1;
+}
+
+.week-class-card {
+  display: block;
+  background: #eef0ff;
+  border-radius: 25px;
+  padding: 22px 18px;
+  color: var(--color-text);
+}
+
+.week-class-card h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.week-class-card p {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.week-class-card.featured {
+  background: var(--color-primary);
+  color: white;
+  padding: 24px 18px;
+}
+
+.week-class-card.featured p {
+  color: #d8d9ff;
+}
+
+.next-label {
+  display: block;
+  color: #d8d9ff;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.show-pass {
+  display: inline-block;
+  margin-top: 18px;
+  font-weight: 700;
+}
+
+.free-time {
+  grid-column: 3;
+  color: var(--color-muted);
+  font-size: 14px;
+  padding: 22px 0 5px;
+}
+
+.week-empty {
+  text-align: center;
+  padding: 65px 20px;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 25px;
+}
+
+.week-empty h2 {
+  margin-bottom: 10px;
+}
+
+.week-empty p {
+  color: var(--color-muted);
+  margin-bottom: 20px;
+}
+
+.week-empty a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .week-content {
+    padding: 45px 35px;
+  }
+
+  .week-header h1 {
+    font-size: 46px;
+  }
+
+  .week-date {
+    padding: 16px;
+  }
+
+  .week-class-card {
+    padding: 28px;
+  }
+
+  .week-class-card h2 {
+    font-size: 22px;
+  }
+
+  .timeline::before {
+    left: 105px;
+  }
+
+  .timeline-item {
+    grid-template-columns: 85px 40px 1fr;
+  }
+}
+
+/* Student timetable refinement */
+.week-page {
+    background: #faf8f3;
+    color: #12142a;
+}
+.week-content {
+    padding: 24px 20px;
+}
+.week-header {
+    margin-bottom: 16px;
+}
+.week-header h1 {
+    font-size: 30px;
+}
+.week-date-selector {
+    padding: 4px;
+    margin-bottom: 24px;
+}
+.week-date {
+    padding: 8px 3px;
+    gap: 3px;
+}
+.week-date strong {
+    font-size: 16px;
+}
+.timeline-item {
+    grid-template-columns: 54px 18px minmax(0, 1fr);
+}
+.timeline::before {
+    left: 62px;
+    width: 2px;
+}
+.week-class-card {
+    border-radius: 18px;
+    padding: 15px;
+}
+.week-class-card.featured {
+    padding: 15px;
+    background: #2a2e9e;
+}
+.week-class-card h2 {
+    font-size: 17px;
+}
+.show-pass {
+    color: inherit;
+    margin-top: 10px;
+}
+.week-illustration {
+    position: relative;
+    margin: 20px auto 35px;
+    max-width: 330px;
+}
+.week-illustration img {
+    width: 85%;
+    border-radius: 12px;
+    display: block;
+}
+.week-free-label {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    background: #12142a;
+    color: white;
+    padding: 12px;
+    border-radius: 12px;
+    transform: rotate(5deg);
+}
+.week-free-label span {
+    display: block;
+    font-size: 12px;
+}
+.week-free h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+.week-suggestion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-left: 4px solid #2a2e9e;
+    border-radius: 14px;
+    padding: 14px;
+    color: #12142a;
+}
+.week-suggestion p {
+    font-size: 13px;
+    color: #73778d;
+}
+.week-suggestion > span {
+    background: #2a2e9e;
+    color: white;
+    border-radius: 50%;
+    padding: 6px 12px;
+}
+.week-find {
+    display: block;
+    text-align: center;
+    border: 1px dashed #aaa9d9;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    color: #2a2e9e;
+}
+@media (min-width: 1000px) {
+    .week-page {
+    margin-left: 248px;
+}
+    .week-content {
+    padding: 40px;
+}
+}

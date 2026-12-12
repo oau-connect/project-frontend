@@ -1,0 +1,343 @@
+.pr-page {
+    --pr-paper: #faf8f3;
+    --pr-night: #12142a;
+    --pr-indigo: #2a2e9e;
+    --pr-clay: #b8402a;
+    --pr-muted: #555970;
+    --pr-line: #e5e5ef;
+
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--pr-paper);
+    color: var(--pr-night);
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.pr-page * {
+    box-sizing: border-box;
+}
+
+.pr-content {
+    padding: 0 24px;
+    text-align: center;
+}
+
+.pr-page h1 {
+    margin: 8px 0 12px;
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.8px;
+}
+
+.pr-description {
+    margin: 0;
+    color: var(--pr-muted);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.pr-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 8px 24px;
+    margin-bottom: 16px;
+}
+
+.pr-header > span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: var(--pr-muted);
+    white-space: nowrap;
+}
+
+.pr-back,
+.pr-close {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.pr-back {
+    background: #eeeffb;
+    color: var(--pr-indigo);
+}
+
+.pr-close {
+    background: white;
+    color: var(--pr-night);
+}
+
+.pr-summary {
+    background: white;
+    border: 1px solid var(--pr-line);
+    border-radius: 20px;
+    padding: 4px 18px;
+    margin-top: 26px;
+    text-align: left;
+}
+
+.pr-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 0;
+    font-size: 14px;
+}
+
+.pr-summary-row:not(:last-child) {
+    border-bottom: 1px solid #ebecf4;
+}
+
+.pr-summary-row > span:first-child {
+    color: var(--pr-muted);
+}
+
+.pr-summary-row strong {
+    text-align: right;
+    font-weight: 650;
+}
+
+.pr-footer {
+    margin-top: auto;
+    padding: 32px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pr-button {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 999px;
+    background: var(--pr-indigo);
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pr-clay {
+    background: var(--pr-clay);
+}
+
+.pr-link {
+    min-height: 40px;
+    border: none;
+    background: transparent;
+    color: var(--pr-indigo);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pr-footer-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--pr-muted);
+    text-align: center;
+}
+
+/* S08 — You're in */
+
+.pr-success {
+    padding-top: 64px;
+}
+
+.pr-handshake {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.pr-confirmed {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: #e0f0e6;
+    color: #0f7a3e;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.pr-success h1 {
+    font-size: 44px;
+    margin-top: 12px;
+}
+
+.pr-success .pr-description {
+    font-size: 17px;
+}
+
+/* S09 — Payment failed */
+
+.pr-failed {
+    padding-top: 16px;
+}
+
+.pr-badge-image {
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.pr-failed-image {
+    width: 124px;
+    height: 124px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 24px #12142a18;
+}
+
+.pr-failed-label {
+    color: #a4211b;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.pr-failed h1 {
+    font-size: 30px;
+}
+
+.pr-failed .pr-summary {
+    margin-top: 28px;
+}
+
+/* S10 — Payment pending */
+
+.pr-pending {
+    background: white;
+}
+
+.pr-waiting-hero {
+    position: relative;
+    width: 100%;
+    height: 46dvh;
+    overflow: hidden;
+}
+
+.pr-waiting-hero > img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+.pr-waiting-hero .pr-close {
+    position: absolute;
+    top: 24px;
+    left: 20px;
+}
+
+.pr-pending-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-top: -20px;
+    padding: 24px 20px 0;
+    background: white;
+    border-radius: 28px 28px 0 0;
+}
+
+.pr-pending h1 {
+    font-size: 25px;
+    margin: 0 0 12px;
+    letter-spacing: -0.6px;
+}
+
+.pr-progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.pr-progress span {
+    height: 5px;
+    flex: 1;
+    border-radius: 999px;
+    background: #dcdff6;
+}
+
+.pr-progress span:first-child {
+    background: var(--pr-indigo);
+}
+
+.pr-progress span:nth-child(2) {
+    background: linear-gradient(
+        to right,
+        var(--pr-indigo) 18%,
+        #dcdff6 18%
+    );
+}
+
+.pr-pending .pr-description {
+    font-size: 15px;
+}
+
+.pr-pending-details {
+    margin-top: 14px;
+    border-top: 1px solid #ebecf4;
+}
+
+.pr-pending-note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #777b91;
+    margin-top: 12px;
+}
+
+.pr-pending-note strong {
+    color: var(--pr-night);
+}
+
+.pr-pending .pr-footer {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* S11 — Timed out */
+
+.pr-timeout {
+    padding-top: 24px;
+}
+
+.pr-timeout-image {
+    width: 148px;
+    height: 148px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 24px #12142a18;
+}
+
+.pr-timeout h1 {
+    font-size: 28px;
+    max-width: 340px;
+    margin: 0 auto 16px;
+}
+
+.pr-timeout .pr-summary {
+    margin-top: 16px;
+}

@@ -1,0 +1,78 @@
+/* Explicitly scoped overrides for the scanner and native dialogs. */
+dialog.tf-dialog.oc-centered-dialog[open] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(92vw, 520px);
+    height: fit-content;
+    max-height: 88dvh;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid #dedbe9;
+    border-radius: 28px;
+    background: #faf8f3;
+    color: #12142a;
+    box-shadow: 0 24px 80px #12142a40;
+}
+dialog.oc-centered-dialog::backdrop {
+    background: #12142a66;
+    backdrop-filter: blur(8px);
+}
+.oc-centered-dialog .tf-dialog-inner { padding: 28px; }
+.oc-centered-dialog .tf-dialog-inner > header { margin-bottom: 24px; }
+.oc-centered-dialog .tf-dialog-inner > header h2 { margin: 0; font-size: 21px; }
+.oc-centered-dialog .tf-dialog-inner > header > button {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border: 0; border-radius: 50%; background: #eeedf9; color: #2a2e9e;
+    font-size: 24px; cursor: pointer;
+}
+.oc-centered-dialog .tf-author { gap: 16px; padding: 16px 0; }
+.oc-centered-dialog .tf-author .tf-avatar { width: 64px; height: 64px; }
+.oc-centered-dialog .tf-author h2 { margin: 0 0 6px; }
+.oc-centered-dialog .tf-edit { gap: 16px; margin-top: 16px; }
+.oc-centered-dialog .tf-edit input, .oc-centered-dialog .tf-edit textarea { box-sizing: border-box; font: inherit; background: white; }
+.oc-centered-dialog input::file-selector-button { border: 0; border-radius: 20px; background: #eeedf9; color: #2a2e9e; padding: 8px 12px; margin-right: 8px; }
+.oc-centered-dialog .tf-edit button.tf-danger { border: 1px solid #b8402a; border-radius: 30px; padding: 13px; }
+.oc-centered-dialog button:disabled { opacity: .45; cursor: not-allowed; }
+.tu-shell .tf-scanner .tf-camera-top { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 8px; z-index: 3; }
+.tu-shell .tf-scanner .tf-camera-top > button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #12142acc; color: white; backdrop-filter: blur(8px); cursor: pointer; }
+.tu-shell .tf-scanner .tf-camera-top > button img { filter: brightness(0) invert(1); }
+.tu-shell .tf-scanner .tf-camera-top > span { justify-self: center; text-align: center; font-size: 14px; padding: 10px 14px; }
+.tu-shell .tf-scanner .tf-frame { border: 0; border-radius: 0; box-shadow: none; width: 67%; max-width: 330px; }
+.tu-shell .tf-scanner .tf-frame i { position: absolute; width: 24%; height: 24%; border: 5px solid #faf8f3; }
+.tu-shell .tf-scanner .tf-frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 24px 0 0 0; }
+.tu-shell .tf-scanner .tf-frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 24px 0 0; }
+.tu-shell .tf-scanner .tf-frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 24px; }
+.tu-shell .tf-scanner .tf-frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 24px 0; }
+.tf-desktop-scanner-status { display: none; }
+@media (max-width: 999px) {
+    .tu-shell:has(.tf-scanner) .tu-main { padding: 0; margin: 0; width: 100%; max-width: none; }
+    .tu-shell .tf-scanner .tf-camera { height: 72dvh; border-radius: 0; }
+    .tu-shell .tf-scanner .tf-camera > img { filter: brightness(.65); }
+    .tu-shell .tf-scanner .tf-scan-panel { margin: -28px 0 0; padding: 24px 20px 36px; border-radius: 28px 28px 0 0; background: #faf8f3; gap: 18px; }
+    .tf-mobile-scanner-copy h2 { font-size: 23px; margin: 0 0 16px; }
+    .tf-mobile-scanner-copy p { color: #50536c; line-height: 1.5; }
+    .tf-manual-link { text-align: center; font-weight: 600; padding: 12px 0; }
+}
+@media (min-width: 1000px) {
+    .tu-shell .tf-scanner { grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 24px; align-items: stretch; }
+    .tu-shell .tf-scanner .tf-camera { height: calc(100dvh - 110px); min-height: 480px; border-radius: 22px; }
+    .tu-shell .tf-scanner .tf-camera-top > button { visibility: hidden; }
+    .tu-shell .tf-scanner .tf-frame { width: 42%; }
+    .tu-shell .tf-scanner .tf-scan-panel { margin: 0; padding: 0; background: transparent; display: flex; flex-direction: column; gap: 16px; }
+    .tf-mobile-scanner-copy { display: none; }
+    .tf-desktop-scanner-status { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 24px; border: 2px solid #dcd9ee; border-radius: 22px; background: white; }
+    .tf-desktop-scanner-status > .tf-icon { width: 56px; height: 56px; }
+    .tf-desktop-scanner-status h2 { color: #2a2e9e; margin: 0; }
+    .tf-desktop-scanner-status p { color: #666; margin: 0; }
+    .tf-desktop-scanner-status .tf-row { width: 100%; }
+    .tf-desktop-scanner-status progress { flex: 1; min-width: 0; accent-color: #2a2e9e; }
+    .tf-desktop-roster h3 { margin: 0; }
+    .tf-roster-card { background: white; border: 1px solid #dedbe9; border-radius: 14px; padding: 0 14px; margin-top: 12px; }
+    .tf-roster-card .tf-person { gap: 10px; }
+    .tf-roster-card .tf-person strong { flex: 1; }
+    .tf-roster-card .tf-avatar { width: 36px; height: 36px; }
+    .tf-roster-card .tf-person:last-child { border: 0; }
+    .tf-manual-link { margin-top: auto; border: 1px solid #dedbe9; background: white; border-radius: 10px; padding: 14px; text-align: center; color: #12142a; font-weight: 600; }
+}

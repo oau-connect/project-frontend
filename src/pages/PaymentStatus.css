@@ -1,0 +1,305 @@
+.checking-page {
+    width: 100%;
+    min-height: 100dvh;
+    padding: 20px;
+    background: #faf8f3;
+    color: #12142a;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.checking-page * {
+    box-sizing: border-box;
+}
+
+.checking-header {
+    position: relative;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.checking-header h2 {
+    font-size: 17px;
+    font-weight: 650;
+    margin: 0;
+}
+
+.checking-header button {
+    position: absolute;
+    right: 0;
+    background: transparent;
+    border: none;
+    color: #2a2e9e;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 0;
+    cursor: pointer;
+}
+
+.checking-tutor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.checking-tutor > img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.checking-tutor h3 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.checking-tutor p {
+    font-size: 14px;
+    color: #555970;
+    margin: 0;
+}
+
+.checking-reference {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border: 1px solid #dedfee;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.checking-reference > span {
+    color: #555970;
+}
+
+.checking-reference button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    background: transparent;
+    color: #12142a;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.checking-reference svg {
+    color: #2a2e9e;
+}
+
+.checking-timeline {
+    background: white;
+    border: 1px solid #dedfee;
+    border-radius: 20px;
+    padding: 18px 16px;
+}
+
+.checking-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 66px;
+}
+
+.checking-step:last-child {
+    min-height: auto;
+}
+
+.checking-indicator {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 2px solid #dcdff6;
+    background: white;
+}
+
+.checking-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 28px;
+    bottom: 4px;
+    left: 11px;
+    width: 2px;
+    background: #dcdff6;
+}
+
+.checking-step.complete::after {
+    background: #0f7a3e;
+}
+
+.checking-step.complete .checking-indicator {
+    background: #0f7a3e;
+    border-color: #0f7a3e;
+}
+
+.checking-indicator img {
+    width: 14px;
+    height: 14px;
+    filter: brightness(0) invert(1);
+}
+
+.checking-step.current .checking-indicator {
+    border: 3px solid #dcdff6;
+    border-top-color: #2a2e9e;
+    animation: checking-spin 1s linear infinite;
+}
+
+.checking-step-text {
+    flex: 1;
+}
+
+.checking-step h3 {
+    font-size: 16px;
+    font-weight: 650;
+    margin: 0 0 4px;
+}
+
+.checking-step p {
+    font-size: 14px;
+    color: #555970;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.checking-step.waiting h3 {
+    color: #73778d;
+}
+
+.checking-time {
+    font-size: 13px;
+    color: #73778d;
+}
+
+.checking-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #edeefa;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 14px;
+}
+
+.checking-notice img {
+    width: 14px;
+    height: 14px;
+    margin-top: 4px;
+}
+
+.checking-notice p {
+    margin: 0;
+    color: #25275f;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.checking-footer {
+    margin-top: auto;
+    padding-top: 32px;
+    text-align: center;
+}
+
+.checking-footer button {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 999px;
+    background: #2a2e9e;
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checking-footer p {
+    color: #73778d;
+    font-size: 13px;
+    margin: 14px 0 10px;
+}
+
+@keyframes checking-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .checking-step.current .checking-indicator {
+        animation: none;
+    }
+}
+.desktop-status-background,
+.checking-footer .desktop-status-close {
+    display: none;
+}
+@media (min-width: 1000px) {
+    .desktop-status-background {
+        display: block;
+    }
+    .checking-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #12142a40;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 7.8vh 20px 20px;
+        overflow: auto;
+    }
+    .checking-page {
+        width: 520px;
+        min-height: 0;
+        background: white;
+        border-radius: 18px;
+        padding: 24px 26px;
+        box-shadow: 0 20px 60px #12142a33;
+    }
+    .checking-header {
+        border-bottom: 1px solid #dedfee;
+        margin: -12px -26px 22px;
+        padding: 0 26px 12px;
+    }
+    .checking-header button {
+        right: 18px;
+    }
+    .checking-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 18px;
+    }
+    .checking-footer button {
+        width: auto;
+        min-height: 40px;
+        padding: 0 18px;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+    .checking-footer .desktop-status-close {
+        display: block;
+        background: white;
+        color: #12142a;
+        border: 1px solid #dedfee;
+    }
+    .checking-footer p {
+        display: none;
+    }
+}

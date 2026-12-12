@@ -1,0 +1,318 @@
+.live-page {
+    min-height: 100dvh;
+    background: #12142a;
+    color: #faf8f3;
+    padding: 20px;
+}
+
+.live-topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 auto 16px;
+    max-width: 480px;
+}
+
+.live-topbar button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #20215b;
+    color: white;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.live-topbar strong {
+    flex: 1;
+    text-align: center;
+    padding-right: 60px;
+}
+
+.live-layout {
+    max-width: 480px;
+    margin: auto;
+}
+
+.live-support,
+.live-desktop-nav,
+.live-ticket-footer {
+    display: none;
+}
+
+.live-ticket {
+    background: #2a2e9e;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+    animation: live-enter 220ms ease-out;
+}
+
+.live-ticket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    gap: 12px;
+}
+
+.live-ticket-head img {
+    width: 145px;
+    max-width: 55%;
+}
+
+.live-ticket-head .live-field {
+    text-align: right;
+}
+
+.live-student {
+    min-height: 116px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px;
+    background: linear-gradient(0deg, #2a2e9e, transparent 95%), url('/brand/photos/students-duo.jpg') center 45% / cover;
+}
+
+.live-student h2 {
+    font-size: 25px;
+    margin: 0;
+}
+
+.live-student p {
+    color: #dedfff;
+    margin: 4px 0 0;
+}
+
+.live-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 8px;
+    padding: 16px;
+}
+
+.live-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.live-field span {
+    font-size: 12px;
+    color: #bfc2ed;
+}
+
+.live-field strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.live-code-area {
+    background: #faf8f3;
+    color: #12142a;
+    padding: 16px;
+    text-align: center;
+}
+
+.live-code-placeholder {
+    width: min(100%, 230px);
+    aspect-ratio: 1;
+    margin: auto;
+    border: 1px dashed #a6a8c4;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 18px;
+    background: #fff;
+}
+
+.live-code-placeholder img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+
+.live-code-placeholder small {
+    color: #565970;
+}
+
+.live-clock {
+    margin: 14px 0 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.live-caption {
+    color: #bfc2df;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 16px 0;
+}
+
+.live-offline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #20215b;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.live-offline img {
+    width: 44px;
+    border-radius: 50%;
+}
+
+.live-expired .live-student {
+    filter: grayscale(1);
+}
+
+.live-renew {
+    display: block;
+    background: #faf8f3;
+    color: #12142a;
+    border-radius: 24px;
+    padding: 14px;
+    text-align: center;
+    font-weight: 700;
+}
+
+@keyframes live-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 1000px) {
+    .live-page {
+        background: #faf8f3;
+        color: #12142a;
+        padding: 0 28px 40px;
+    }
+
+    .live-desktop-nav {
+        display: block;
+    }
+
+    .live-topbar {
+        max-width: none;
+        border-bottom: 1px solid #dedce7;
+        padding: 12px 0;
+    }
+
+    .live-topbar strong {
+        text-align: left;
+    }
+
+    .live-layout {
+        max-width: 960px;
+        min-height: 75vh;
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(24px, 5vw, 72px);
+    }
+
+    .live-support {
+        display: block;
+    }
+
+    .live-support h1 {
+        font-size: 32px;
+        margin-bottom: 6px;
+    }
+
+    .live-support p {
+        color: #666982;
+        line-height: 1.5;
+    }
+
+    .live-support-box {
+        background: white;
+        border: 1px solid #dedce7;
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 18px;
+    }
+
+    .live-support-box .live-field {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #dedce7;
+    }
+
+    .live-support-box .live-field:last-child {
+        border-bottom: 0;
+    }
+
+    .live-support-box .live-field span {
+        color: #12142a;
+    }
+
+    .live-wallet-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .live-wallet-actions button {
+        flex: 1;
+        border: 1px solid #dedce7;
+        border-radius: 10px;
+        padding: 12px;
+        background: #eeece7;
+        color: #666982;
+    }
+
+    .live-ticket {
+        background: #12142a;
+        color: #faf8f3;
+    }
+
+    .live-ticket-head {
+        background: linear-gradient(120deg, #393db0, #20215b);
+        border-bottom: 5px solid #b8402a;
+        padding: 24px;
+    }
+
+    .live-student {
+        display: none;
+    }
+
+    .live-fields {
+        padding: 24px;
+    }
+
+    .live-code-area {
+        background: transparent;
+        color: #faf8f3;
+    }
+
+    .live-code-placeholder {
+        color: #12142a;
+        width: min(100%, 270px);
+    }
+
+    .live-ticket-footer {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 24px;
+    }
+
+    .live-caption {
+        color: #666982;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-ticket {
+        animation: none;
+    }
+}

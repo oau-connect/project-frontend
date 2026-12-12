@@ -1,0 +1,186 @@
+/* Phone layout, measured from the Figma screen S04 */
+.details-page { min-height: 100vh; padding-bottom: 100px; background: var(--color-background); }
+.brand-icon { display: inline-block; width: 18px; height: 18px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+
+/* Photo and the round buttons on top of it */
+.detail-hero { height: 286px; position: relative; }
+.detail-hero-image { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.hero-controls { position: absolute; top: 52px; left: 16px; right: 16px; display: flex; justify-content: space-between; }
+.hero-controls > div { display: flex; gap: 10px; }
+.circle-button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fffffff0; color: var(--color-text); display: grid; place-items: center; font-size: 20px; }
+
+/* White sheet that overlaps the photo */
+.details-content { position: relative; margin-top: -24px; padding: 19px 20px 20px; background: var(--color-background); border-radius: 24px 24px 0 0; }
+.course-tag { display: inline-block; padding: 6px 11px; border-radius: 20px; background: var(--color-primary-light); color: var(--color-primary); font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+.details-content > h1 { font-size: 26px; line-height: 29px; margin: 0 0 14px; }
+
+/* Tutor row */
+.tutor-profile { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.detail-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.tutor-profile h2 { font-size: 15px; margin: 0; }
+.tutor-profile p { color: var(--color-muted); font-size: 13px; margin: 2px 0 0; }
+.profile-link { margin-left: auto; color: var(--color-primary); font-size: 15px; font-weight: 700; text-decoration: none; }
+
+/* Three fact cards */
+.detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.detail-stats article { min-height: 107px; padding: 14px 12px; background: white; border: 1px solid var(--color-border); border-radius: 16px; }
+.detail-stats .brand-icon { color: var(--color-primary); width: 16px; height: 16px; }
+.detail-stats h3 { font-size: 15px; margin: 6px 0; }
+.detail-stats p { color: var(--color-muted); font-size: 12px; line-height: 15px; margin: 0; }
+
+/* Who has joined, and what the class covers */
+.joined-info { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.joined-info p { color: var(--color-muted); font-size: 14px; margin: 0; }
+.joined-info strong { color: var(--color-text); }
+.joined-avatars { display: flex; }
+.joined-avatars span { width: 30px; height: 30px; margin-left: -5px; border: 2px solid var(--color-background); border-radius: 50%; background: #d9d8e9; color: var(--color-primary); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.joined-avatars span:first-child { margin-left: 0; }
+.coverage-section h2 { font-size: 17px; margin: 0 0 10px; }
+.coverage-section ul { list-style: none; margin: 0; padding: 0; }
+.coverage-section li { position: relative; padding-left: 28px; margin-bottom: 9px; font-size: 15px; line-height: 20px; }
+.coverage-section li::before { content: '✓'; position: absolute; left: 2px; color: var(--color-primary); font-weight: 800; }
+
+/* Price and Join button fixed to the bottom */
+.join-footer { position: fixed; bottom: 0; left: 0; width: 100%; min-height: 90px; padding: 12px 20px 30px; background: white; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 100; }
+.join-footer h2 { font-size: 20px; margin: 0; }
+.join-footer p { color: var(--color-muted); font-size: 12px; margin: 2px 0 0; }
+.join-footer button { min-width: 89px; height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: var(--color-primary); color: white; font-size: 15px; font-weight: 700; }
+
+/* Tablets: keep the text in a comfortable centre column */
+@media (min-width: 768px) {
+    .detail-hero { height: 400px; }
+    .details-content { max-width: 720px; margin-left: auto; margin-right: auto; }
+    .join-footer { padding-left: calc((100% - 680px) / 2); padding-right: calc((100% - 680px) / 2); }
+}
+
+/* Dedicated desktop tutorial and checkout layout */
+.desktop-detail-nav,
+.desktop-page-bar,
+.desktop-breadcrumb,
+.desktop-checkout-slot,
+.desktop-only-detail {
+    display: none;
+}
+
+@media (min-width: 1000px) {
+    .details-page {
+        padding-bottom: 40px;
+    }
+    .desktop-detail-nav,
+    .desktop-page-bar,
+    .desktop-breadcrumb,
+    .desktop-checkout-slot {
+        display: block;
+    }
+    .desktop-only-detail {
+        display: inline;
+    }
+    .desktop-page-bar {
+        height: 56px;
+        padding: 18px 28px;
+        border-bottom: 1px solid #dedfee;
+        font-weight: 650;
+    }
+    .desktop-breadcrumb {
+        padding: 28px 32px 20px;
+        color: #73778d;
+    }
+    .desktop-breadcrumb a {
+        color: #2a2e9e;
+    }
+    .desktop-detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+        align-items: start;
+        gap: 30px;
+        padding: 0 32px;
+    }
+    .details-page .detail-hero {
+        height: auto;
+        aspect-ratio: 2.36;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    .details-page .hero-controls {
+        top: 14px;
+        right: 14px;
+        justify-content: flex-end;
+        z-index: 1;
+    }
+    .details-page .hero-controls > button,
+    .details-page .join-footer {
+        display: none;
+    }
+    .details-page .circle-button {
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+    }
+    .details-page .details-content {
+        display: flex;
+        flex-direction: column;
+        max-width: none;
+        margin: 0;
+        padding: 18px 0;
+        border-radius: 0;
+    }
+    .details-page .course-tag {
+        position: absolute;
+        bottom: 100%;
+        left: 18px;
+        margin-bottom: 16px;
+        padding: 5px 8px;
+        background: #ffffff55;
+        color: white;
+        font-size: 13px;
+        border-radius: 6px;
+    }
+    .details-page .details-content > h1 {
+        font-size: 30px;
+        margin-bottom: 12px;
+        order: 0;
+    }
+    .details-page .joined-info {
+        order: 1;
+        margin-bottom: 20px;
+    }
+    .details-page .detail-stats {
+        order: 2;
+        margin-bottom: 20px;
+    }
+    .details-page .detail-stats article {
+        min-height: 108px;
+        padding: 16px;
+        border-radius: 14px;
+    }
+    .details-page .coverage-section {
+        order: 3;
+    }
+    .details-page .coverage-section h2 {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+    .details-page .coverage-section li {
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+    .details-page .tutor-profile {
+        order: 4;
+        border: 1px solid #dedfee;
+        background: white;
+        border-radius: 12px;
+        padding: 12px;
+        margin-top: 16px;
+    }
+    .details-page .detail-avatar {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* Desktop has four fact cards */
+@media (min-width: 1000px) {
+    .details-page .mobile-only-detail { display: none; }
+    .details-page .detail-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .details-page .detail-stats article.desktop-only-detail { display: block; }
+}

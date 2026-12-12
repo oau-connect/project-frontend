@@ -1,0 +1,53 @@
+.mobile-ticket-button,
+.mobile-ticket-mark,
+.mobile-live-wrapper {
+    display: none;
+}
+
+@media (max-width: 999px) {
+    .pass-page .desktop-ticket-link,
+    .pass-page .desktop-ticket-mark {
+        display: none;
+    }
+
+    .pass-page .ticket-card {
+        border-top: 4px solid #2a2e9e;
+        box-shadow: 0 8px 28px rgba(18, 20, 42, 0.09);
+    }
+
+    .pass-page .mobile-ticket-mark {
+        display: block;
+        width: 24px;
+        height: 24px;
+    }
+
+    .pass-page .mobile-ticket-button {
+        display: block;
+        background: #2a2e9e;
+        color: white;
+        border: 0;
+        border-radius: 12px;
+        padding: 13px 18px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .pass-page .mobile-ticket-button:active {
+        transform: scale(0.98);
+    }
+
+    .pass-page.mobile-ticket-open > .pass-content,
+    .pass-page.mobile-ticket-open > .bottom-nav {
+        display: none;
+    }
+
+    .pass-page.mobile-ticket-open {
+        padding: 0;
+        background: #12142a;
+    }
+
+    .mobile-live-wrapper {
+        display: block;
+    }
+}
