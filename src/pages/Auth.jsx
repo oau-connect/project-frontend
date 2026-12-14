@@ -1,10 +1,29 @@
 import { useLocation } from 'react-router';
-import { createAccount, getUser, logIn, updateAccount } from '../utils/account';
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../context/useAuth';
+import { createLoginPayload, createSignupPayload, getAuthErrorMessage } from '../auth/auth-payloads';
+import { getPostAuthDestination, getRoleHomePath } from '../auth/route-policy';
+import { markIntroCompleted } from '../auth/intro-state';
+import { LoadingState } from '../components/AsyncState';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router';
 import './Auth.css';
 const campusImage = '/brand/photos/students-duo.jpg';
 const tutorImage = '/brand/photos/tutor-whiteboard.jpg';
+
+function AuthRestoreNotice({ status, retryRestore }) {
+    if (status === 'temporarily-unavailable') {
+        return (
+            <div className="auth-message" role="alert">
+                <p>Your saved session could not be checked. You can still continue with authentication.</p>
+                <button className="motion-button" type="button" onClick={() => void retryRestore()}>
+                    Retry session check
+                </button>
+            </div>
+        )
+    }
+
+    return null
+}
 function Logo({ large = false, white = false }) {
     return <img className={`auth-logo ${large ? 'large' : ''}`} src={`/brand/logo/oau-connect-${large ? 'mark' : 'lockup'}${white ? '-white' : ''}.svg`} alt="OAU Connect" />;
 }
@@ -16,7 +35,7 @@ export function Splash() {
         }, 1800);
         return () => clearTimeout(timer);
     }, [navigate]);
-    return (<main className="splash-screen">
+    return (<main className="splash-screen motion-page">
         <div className="splash-brand">
             <Logo large white />
             <h1>OAU
@@ -27,7 +46,7 @@ export function Splash() {
     </main>);
 }
 export function Welcome() {
-    return (<main className="welcome-screen">
+    return (<main className="welcome-screen motion-page">
         <div className="welcome-hero" style={{ backgroundImage: `url(${campusImage})` }}>
             <div className="welcome-brand">
                 <Logo />
@@ -43,10 +62,10 @@ export function Welcome() {
                 Novac, and walk in with your pass.
             </p>
             <div className="welcome-actions">
-                <Link to="/signup" className="auth-primary-button">
+                <Link to="/signup" className="auth-primary-button motion-button">
                     Create account
                 </Link>
-                <Link to="/login" className="auth-text-button">
+                <Link to="/login" className="auth-text-button motion-button">
                     Log in
                 </Link>
             </div>
@@ -56,23 +75,50 @@ export function Welcome() {
 }
 export function Signup() {
     const navigate = useNavigate();
+    const { signup, status, loadingReason, user, retryRestore } = useAuth();
     const [role, setRole] = useState('student');
     const [showPassword, setShowPassword] = useState(false);
     const [message, setMessage] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const operationController = useRef(null);
+
+    useEffect(() => () => operationController.current?.abort(), []);
+
+    if (status === 'loading' && loadingReason === 'restore') {
+        return <LoadingState label="Checking your session" variant="auth" />;
+    }
+    if (status === 'authenticated' && !submitting) {
+        return <Navigate to={getRoleHomePath(user.role)} replace />;
+    }
+
     async function handleSignup(event) {
         event.preventDefault();
-        const details = Object.fromEntries(new FormData(event.target));
+        if (submitting || operationController.current) return;
 
-        const created = await createAccount({ ...details, role });
-        if (!created) {
-            setMessage('This email already has an account. Please log in.');
-            return;
+        const form = new FormData(event.currentTarget);
+        const details = Object.fromEntries(form);
+        const controller = new AbortController();
+        operationController.current = controller;
+        setSubmitting(true);
+        setMessage('');
+
+        try {
+            const user = await signup(createSignupPayload({
+                ...details,
+                phone: String(details.phone || ''),
+                matriculationNumber: String(details.matriculationNumber || ''),
+                role,
+            }), { signal: controller.signal });
+            markIntroCompleted();
+            navigate(user?.role === 'tutor' ? '/tutor-setup' : '/student-onboarding', { replace: true });
+        } catch (error) {
+            if (error?.name !== 'AbortError') setMessage(getAuthErrorMessage(error));
+        } finally {
+            if (operationController.current === controller) operationController.current = null;
+            setSubmitting(false);
         }
-
-        // Students and tutors each go to their own setup
-        navigate(role === 'student' ? '/student-onboarding' : '/tutor-setup');
     }
-    return (<main className="auth-page">
+    return (<main className="auth-page motion-page">
         <header className="auth-page-header">
             <button className="auth-back-button" onClick={() => navigate(-1)} aria-label="Go back">
                 <img src="/brand/icons/chevron-left.svg" alt="" />
@@ -83,14 +129,14 @@ export function Signup() {
             First, how will you use OAU Connect?
         </p>
         <div className="role-options">
-            <button type="button" className={`role-card ${role === 'student' ? 'active' : ''}`} onClick={() => setRole('student')} style={{ backgroundImage: `url(${campusImage})` }}>
+            <button type="button" className={`role-card motion-card ${role === 'student' ? 'active' : ''}`} onClick={() => setRole('student')} style={{ backgroundImage: `url(${campusImage})` }}>
                 {role === 'student' && <span className="role-check">✓</span>}
                 <span className="role-card-caption">
                     <strong>I'm a student</strong>
                     <small>Find and join tutorials</small>
                 </span>
             </button>
-            <button type="button" className={`role-card ${role === 'tutor' ? 'active' : ''}`} onClick={() => setRole('tutor')} style={{ backgroundImage: `url(${tutorImage})` }}>
+            <button type="button" className={`role-card motion-card ${role === 'tutor' ? 'active' : ''}`} onClick={() => setRole('tutor')} style={{ backgroundImage: `url(${tutorImage})` }}>
                 {role === 'tutor' && <span className="role-check">✓</span>}
                 <span className="role-card-caption">
                     <strong>I'm a tutor</strong>
@@ -115,11 +161,22 @@ export function Signup() {
                 <input name="email" type="email" placeholder="you@example.com" required />
             </label>
             <label>
+                Matriculation number {role === 'tutor' && <span>(optional)</span>}
+
+                <input
+                    name="matriculationNumber"
+                    type="text"
+                    autoCapitalize="characters"
+                    placeholder="e.g. CSC/2024/118"
+                    required={role === 'student'}
+                />
+            </label>
+            <label>
                 Phone number
 
                 <div className="phone-input">
                     <span>+234</span>
-                    <input name="phone" type="tel" placeholder="801 234 5678" required />
+                    <input name="phone" type="tel" placeholder="801 234 5678" />
                 </div>
             </label>
             <label>
@@ -132,9 +189,10 @@ export function Signup() {
                     </button>
                 </div>
             </label>
-            {message && <p className="auth-message">{message}</p>}
-            <button type="submit" className="auth-primary-button">
-                Create account
+            <AuthRestoreNotice status={status} retryRestore={retryRestore} />
+            {message && <p className="auth-message" role="alert">{message}</p>}
+            <button type="submit" className="auth-primary-button motion-button" disabled={submitting}>
+                {submitting ? 'Creating account…' : 'Create account'}
             </button>
         </form>
         <p className="auth-switch">
@@ -145,20 +203,49 @@ export function Signup() {
 }
 export function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { authenticate, status, loadingReason, user: authUser, retryRestore } = useAuth();
     const [showPassword, setShowPassword] = useState(false);
     const [message, setMessage] = useState('');
+    const [submitting, setSubmitting] = useState(false);
+    const operationController = useRef(null);
+
+    useEffect(() => () => operationController.current?.abort(), []);
+
+    if (status === 'loading' && loadingReason === 'restore') {
+        return <LoadingState label="Checking your session" variant="auth" />;
+    }
+    if (status === 'authenticated' && !submitting) {
+        return <Navigate to={getRoleHomePath(authUser.role)} replace />;
+    }
+
     async function handleLogin(event) {
         event.preventDefault();
-        const form = new FormData(event.target);
+        if (submitting || operationController.current) return;
 
-        const account = await logIn(form.get('login'), form.get('password'));
-        if (!account) {
-            setMessage('Wrong details, or no account yet on this browser.');
-            return;
+        const form = new FormData(event.currentTarget);
+        const controller = new AbortController();
+        operationController.current = controller;
+        setSubmitting(true);
+        setMessage('');
+
+        try {
+            const user = await authenticate(
+                createLoginPayload(form.get('identifier'), form.get('password')),
+                { signal: controller.signal },
+            );
+            if (user) {
+                markIntroCompleted();
+                navigate(getPostAuthDestination(user.role, location.state?.from), { replace: true });
+            }
+        } catch (error) {
+            if (error?.name !== 'AbortError') setMessage(getAuthErrorMessage(error));
+        } finally {
+            if (operationController.current === controller) operationController.current = null;
+            setSubmitting(false);
         }
-        navigate(account.role === 'tutor' ? '/tutor/dashboard' : '/');
     }
-    return (<main className="auth-page login-page">
+    return (<main className="auth-page login-page motion-page">
         <button className="auth-back-button" onClick={() => navigate(-1)} aria-label="Go back">
             <img src="/brand/icons/chevron-left.svg" alt="" />
         </button>
@@ -169,9 +256,9 @@ export function Login() {
         </div>
         <form className="auth-form login-form" onSubmit={handleLogin}>
             <label>
-                Email or phone number
+                Matriculation number or email
 
-                <input name="login" type="text" placeholder="you@example.com" required />
+                <input name="identifier" type="text" autoCapitalize="characters" placeholder="CSC/2024/118 or you@example.com" required />
             </label>
             <label>
                 Password
@@ -183,12 +270,13 @@ export function Login() {
                     </button>
                 </div>
             </label>
+            <AuthRestoreNotice status={status} retryRestore={retryRestore} />
             <button type="button" className="forgot-password" onClick={() => setMessage('Password recovery will be connected later.')}>
                 Forgot password?
             </button>
-            {message && <p className="auth-message">{message}</p>}
-            <button type="submit" className="auth-primary-button">
-                Log in
+            {message && <p className="auth-message" role="alert">{message}</p>}
+            <button type="submit" className="auth-primary-button motion-button" disabled={submitting}>
+                {submitting ? 'Logging in…' : 'Log in'}
             </button>
         </form>
         <p className="auth-switch">
@@ -250,13 +338,15 @@ const courseOptions = [
 ];
 export function StudentOnboarding() {
     const navigate = useNavigate();
+    const { updateProfile } = useAuth();
     const [step, setStep] = useState(1);
     const [faculty, setFaculty] = useState('');
     const [department, setDepartment] = useState('');
     const [level, setLevel] = useState('');
-    const [matric, setMatric] = useState('');
     const [selectedCourses, setSelectedCourses] = useState([]);
     const [search, setSearch] = useState('');
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState('');
     const availableDepartments = departments[faculty] || [
         'Other / Not listed',
     ];
@@ -268,28 +358,34 @@ export function StudentOnboarding() {
             ? current.filter((item) => item !== course)
             : [...current, course]);
     }
-    function continueStep() {
+    async function continueStep() {
         if (step === 1 && faculty) {
             setSearch('');
             setStep(2);
         }
-        else if (step === 2 && department && level && matric.trim()) {
+        else if (step === 2 && department && level) {
             setSearch('');
             setStep(3);
         }
         else if (step === 3) {
-            const profile = {
-                faculty,
-                department,
-                level,
-                matric: matric.trim().toUpperCase(),
-                courses: selectedCourses,
-            };
-            updateAccount('student', profile);
-            navigate('/notifications-setup');
+            setSaving(true);
+            setMessage('');
+            try {
+                await updateProfile({
+                    faculty,
+                    department,
+                    level: Number.parseInt(level, 10),
+                    courses: selectedCourses,
+                });
+                navigate('/notifications-setup');
+            } catch (error) {
+                setMessage(getAuthErrorMessage(error));
+            } finally {
+                setSaving(false);
+            }
         }
     }
-    return (<main className="onboarding-page">
+    return (<main className="onboarding-page motion-page">
         <header className="onboarding-top">
             <button className="auth-back-button" onClick={() => {
                 if (step === 1)
@@ -319,7 +415,7 @@ export function StudentOnboarding() {
                 </p>
             </div>
             <input className="onboarding-search" placeholder="⌕  Search faculties" value={search} onChange={(event) => setSearch(event.target.value)} />
-            <div className="onboarding-options">
+            <div className="onboarding-options motion-dropdown">
                 {filteredFaculties.map((item) => (<button key={item} className={`onboarding-option ${faculty === item ? 'selected' : ''}`} onClick={() => { setFaculty(item); setDepartment(''); setSelectedCourses([]); }}>
                     {item}
                     <span>{faculty === item ? '✓' : '○'}</span>
@@ -339,7 +435,7 @@ export function StudentOnboarding() {
                 <p>{faculty}</p>
             </div>
             <input className="onboarding-search" placeholder="⌕  Search departments" value={search} onChange={(event) => setSearch(event.target.value)} />
-            <div className="onboarding-options">
+            <div className="onboarding-options motion-dropdown">
                 {filteredDepartments.map((item) => (<button key={item} className={`onboarding-option ${department === item ? 'selected' : ''}`} onClick={() => setDepartment(item)}>
                     {item}
                     <span>{department === item ? '✓' : '○'}</span>
@@ -347,13 +443,10 @@ export function StudentOnboarding() {
             </div>
             <h3 className="onboarding-label">Level</h3>
             <div className="level-options">
-                {['100L', '200L', '300L', '400L', '500L', '600L'].map((item) => (<button key={item} className={level === item ? 'selected' : ''} onClick={() => setLevel(item)}>
+                {['100L', '200L', '300L', '400L', '500L'].map((item) => (<button key={item} className={level === item ? 'selected' : ''} onClick={() => setLevel(item)}>
                     {item}
                 </button>))}
             </div>
-
-            <h3 className="onboarding-label">Matric number</h3>
-            <input className="onboarding-search" placeholder="e.g. CSC/2024/118" value={matric} onChange={(event) => setMatric(event.target.value)} />
         </section>)}
         {step === 3 && (<section className="onboarding-content">
             <div className="onboarding-heading">
@@ -384,25 +477,30 @@ export function StudentOnboarding() {
                     {course} ×
                 </button>))}
             </div>)}
+            {message && <p className="auth-message" role="alert">{message}</p>}
             <button className="onboarding-skip" onClick={continueStep}>
                 Skip for now
             </button>
         </section>)}
         <footer className="onboarding-footer">
-            <button className="auth-primary-button" disabled={(step === 1 && !faculty) ||
-                (step === 2 && (!department || !level || !matric.trim()))} onClick={continueStep}>
-                {step === 3 ? 'Finish' : 'Continue'}
+            <button className="auth-primary-button motion-button" disabled={saving || (step === 1 && !faculty) ||
+                (step === 2 && (!department || !level))} onClick={continueStep}>
+                {saving ? 'Saving…' : step === 3 ? 'Finish' : 'Continue'}
             </button>
         </footer>
     </main>);
 }
 export function TutorSetup() {
     const navigate = useNavigate();
+    const { user, updateProfile } = useAuth();
     const [photo, setPhoto] = useState('');
-    const [name, setName] = useState(() => getUser('tutor').name);
+    const [name, setName] = useState(null);
     const [department, setDepartment] = useState('');
     const [courses, setCourses] = useState(['CSC 201', 'CSC 205']);
     const [courseInput, setCourseInput] = useState('');
+    const [message, setMessage] = useState('');
+    const [saving, setSaving] = useState(false);
+    const displayName = name ?? user?.tutorProfile?.displayName ?? user?.fullName ?? '';
     const [bio, setBio] = useState('');
     function addCourse() {
         const course = courseInput.trim().toUpperCase();
@@ -414,18 +512,26 @@ export function TutorSetup() {
     function removeCourse(course) {
         setCourses(courses.filter((item) => item !== course));
     }
-    function saveTutorProfile(event) {
+    async function saveTutorProfile(event) {
         event.preventDefault();
-        const [firstName, ...others] = name.trim().split(' ');
-        updateAccount('tutor', { firstName, lastName: others.join(' '), department, courses, bio });
-        navigate('/notifications-setup', { state: { role: 'tutor' } });
+        setSaving(true);
+        setMessage('');
+        try {
+            await updateProfile({ display_name: displayName.trim(), bio });
+            navigate('/notifications-setup', { state: { role: 'tutor' } });
+        } catch (error) {
+            setMessage(getAuthErrorMessage(error));
+        } finally {
+            setSaving(false);
+        }
     }
-    return (<main className="auth-page tutor-setup-page">
+    return (<main className="auth-page tutor-setup-page motion-page">
         <button className="auth-back-button" onClick={() => navigate('/signup')}>
             <img src="/brand/icons/chevron-left.svg" alt="" />
         </button>
         <p className="tutor-setup-eyebrow">TUTOR PROFILE</p>
         <h1>Tell students who's teaching</h1>
+        <p className="auth-intro">Display name and bio sync to your account. Department, courses and photo are not supported by the current profile API yet.</p>
         <form className="auth-form" onSubmit={saveTutorProfile}>
             <div className="tutor-photo">
                 <img src={photo || '/brand/logo/app-icon.svg'} alt="Tutor profile" />
@@ -442,12 +548,12 @@ export function TutorSetup() {
             <label>
                 Display name
 
-                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your teaching name" required />
+                <input value={displayName} onChange={(event) => setName(event.target.value)} placeholder="Your teaching name" required />
             </label>
             <label>
                 Department and level
 
-                <input value={department} onChange={(event) => setDepartment(event.target.value)} placeholder="e.g. Computer Science · 400L" required />
+                <input value={department} onChange={(event) => setDepartment(event.target.value)} placeholder="e.g. Computer Science · 400L" />
             </label>
             <label>
                 Courses you teach
@@ -470,8 +576,9 @@ export function TutorSetup() {
                 <textarea value={bio} onChange={(event) => setBio(event.target.value)} maxLength={160} placeholder="Tell students about your teaching style..." rows={4} required />
                 <small className="bio-counter">{bio.length}/160</small>
             </label>
-            <button className="auth-primary-button" type="submit">
-                Save and continue
+            {message && <p className="auth-message" role="alert">{message}</p>}
+            <button className="auth-primary-button" type="submit" disabled={saving}>
+                {saving ? 'Saving…' : 'Save and continue'}
             </button>
         </form>
     </main>);
@@ -548,17 +655,21 @@ export function Intro() {
     const navigate = useNavigate();
     const [step, setStep] = useState(0);
     const [, title, description] = introSlides[step];
+    function finishIntro() {
+        markIntroCompleted();
+        navigate('/welcome', { replace: true });
+    }
     return <main className="intro-page">
         <div className="intro-art">
             <IntroArtwork step={step} />
-            <button onClick={() => navigate('/welcome')}>Skip</button>
+            <button className="motion-button" onClick={finishIntro}>Skip</button>
         </div>
         <section className="intro-copy">
             <div className="intro-dots">{introSlides.map((slide, i) => <button key={slide[0]} aria-label={`Slide ${i + 1}`} className={step === i ? 'active' : ''} onClick={() => setStep(i)} />)}</div>
             <h1>{title}</h1>
             <p>{description}</p>
         </section>
-        <button className="auth-primary-button" onClick={() => step === 3 ? navigate('/welcome') : setStep(step + 1)}>{step === 3 ? 'Get started' : 'Continue'}</button>
+        <button className="auth-primary-button motion-button" onClick={() => step === 3 ? finishIntro() : setStep(step + 1)}>{step === 3 ? 'Get started' : 'Continue'}</button>
     </main>;
 }
 export function NotificationSetup() {
@@ -576,7 +687,7 @@ export function NotificationSetup() {
         }
         navigate(home);
     }
-    return (<main className="notification-screen">
+    return (<main className="notification-screen motion-page">
         <header className="notification-topbar">
             <div className="notification-progress">
                 {[1, 2, 3, 4].map((item) => (<span key={item} />))}
@@ -591,7 +702,7 @@ export function NotificationSetup() {
                 ['now', 'Room changed: ETF 2', 'Dayo moved Saturday’s CSC 201 class next door. Same time.'],
                 ['2m ago', 'Payment confirmed', 'You’re in for CSC 201. Your pass is ready.'],
                 ['15:00', 'Starts in 1 hour', 'CSC 201 · 16:00 · ETF 2']
-            ].map(([time, title, body], i) => <article className={`notification-example example-${i}`} key={title}>
+            ].map(([time, title, body], i) => <article className={`notification-example motion-notification example-${i}`} key={title}>
                 <img src="/brand/logo/app-icon.svg" alt="" />
                 <div>
                     <small>OAU CONNECT

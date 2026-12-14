@@ -45,6 +45,18 @@ test('POST sends JSON and an optional Bearer token', async () => {
         token: 'test-token',
     })
 
+    test('credentialed requests include browser-managed cookies', async () => {
+        let requestInit
+        globalThis.fetch = async (_url, init) => {
+            requestInit = init
+            return jsonResponse({ success: true, data: { loggedOut: true } })
+        }
+
+        await api.post('/auth/logout', { credentials: 'include' })
+
+        assert.equal(requestInit.credentials, 'include')
+    })
+
     assert.equal(requestInit.method, 'POST')
     assert.equal(requestInit.headers.get('Content-Type'), 'application/json')
     assert.equal(requestInit.headers.get('Authorization'), 'Bearer test-token')

@@ -3,6 +3,7 @@ import { Link, useSearchParams, useNavigate } from 'react-router'
 import { tutors, classes } from '../data/tutorials'
 import { useState } from 'react'
 import { getBookings } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
 import './TutorialDetails.css'
 import BottomNav from '../components/BottomNav'
 import DesktopCheckout from './DesktopCheckout'
@@ -20,6 +21,7 @@ function TutorialDetails({ checkoutId, background = false }) {
     const selectedType = searchParams.get('type')
     const isClass = Boolean(checkoutId) || selectedType === 'class'
     const navigate = useNavigate()
+    const { user } = useAuth()
 
     // Find the selected class directly, or find a class belonging
     // to the selected tutor.
@@ -43,7 +45,7 @@ function TutorialDetails({ checkoutId, background = false }) {
     // Check whether this class has already been booked.
     const joined =
         selectedClass
-            ? getBookings().some(
+            ? getBookings(user?.id).some(
                 (booking) => booking.id === selectedClass.id
             )
             : false

@@ -89,14 +89,31 @@ export function AuthProvider({ children, sessionAdapter = null }) {
         }
     }, [getOperationManager, restoreSession])
 
-    const authenticate = useCallback(async (credentials, { signal } = {}) => {
-        if (typeof sessionAdapter?.authenticate !== 'function') {
-            throw new Error('No authentication adapter has been configured.')
-        }
+    useEffect(() => {
+        if (typeof sessionAdapter?.subscribeSessionChanges !== 'function') return undefined
 
+        return sessionAdapter.subscribeSessionChanges((type) => {
+            if (type === 'logout') {
+                getOperationManager().cancelActive()
+                dispatch({ type: 'SESSION_UNAUTHENTICATED' })
+                return
+            }
+            if (sessionAdapter.supportsCrossTabCoordination?.() !== true) {
+                getOperationManager().cancelActive()
+                dispatch({ type: 'SESSION_UNAUTHENTICATED' })
+                return
+            }
+            void restoreSession()
+        })
+    }, [getOperationManager, restoreSession, sessionAdapter])
+
+    const runAuthentication = useCallback(async (method, credentials, { signal } = {}) => {
+        if (typeof sessionAdapter?.[method] !== 'function') {
+            throw new Error(`The session adapter does not support ${method}.`)
+        }
         const operationManager = getOperationManager()
         const operation = operationManager.start()
-        dispatch({ type: 'RESTORE_STARTED' })
+        dispatch({ type: 'AUTHENTICATION_STARTED' })
         const removeCallerAbortListener = cancelOperationOnSignal(
             operationManager,
             operation,
@@ -106,7 +123,7 @@ export function AuthProvider({ children, sessionAdapter = null }) {
 
         try {
             if (!operationManager.isCurrent(operation)) return null
-            const user = requireUser(await sessionAdapter.authenticate(
+            const user = requireUser(await sessionAdapter[method](
                 credentials,
                 { signal: operation.controller.signal },
             ))
@@ -130,6 +147,15 @@ export function AuthProvider({ children, sessionAdapter = null }) {
         }
     }, [getOperationManager, sessionAdapter])
 
+    const authenticate = useCallback(
+        (credentials, options) => runAuthentication('authenticate', credentials, options),
+        [runAuthentication],
+    )
+    const signup = useCallback(
+        (credentials, options) => runAuthentication('signup', credentials, options),
+        [runAuthentication],
+    )
+
     const logout = useCallback(async () => {
         const operationManager = getOperationManager()
         const operation = operationManager.start()
@@ -144,13 +170,37 @@ export function AuthProvider({ children, sessionAdapter = null }) {
         }
     }, [getOperationManager, sessionAdapter])
 
+    const authStatus = state.status
+    const authenticatedUserId = state.user?.id
+    const updateProfile = useCallback(async (changes, { signal } = {}) => {
+        if (authStatus !== AUTH_STATUS.authenticated || !authenticatedUserId) {
+            throw new Error('A signed-in session is required to update the profile.')
+        }
+        if (typeof sessionAdapter?.updateProfile !== 'function') {
+            throw new Error('The session adapter does not support profile updates.')
+        }
+
+        try {
+            const profile = await sessionAdapter.updateProfile(changes, { signal })
+            dispatch({ type: 'SESSION_PROFILE_UPDATED', userId: authenticatedUserId, profile })
+            return profile
+        } catch (error) {
+            if (isUnauthorizedError(error)) {
+                dispatch({ type: 'SESSION_INVALIDATED', userId: authenticatedUserId })
+            }
+            throw error
+        }
+    }, [sessionAdapter, authStatus, authenticatedUserId])
+
     const value = useMemo(() => ({
         ...state,
         isAuthenticated: state.status === AUTH_STATUS.authenticated,
         authenticate,
+        signup,
         logout,
+        updateProfile,
         retryRestore: restoreSession,
-    }), [state, authenticate, logout, restoreSession])
+    }), [state, authenticate, signup, logout, updateProfile, restoreSession])
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

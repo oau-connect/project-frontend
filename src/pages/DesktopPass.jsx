@@ -1,7 +1,8 @@
-import { getUser } from '../utils/account'
 import { Link } from 'react-router'
+import { useAuth } from '../context/useAuth'
 
 function DesktopPass({ pass }) {
+    const { user } = useAuth()
     return (
         <div className="desktop-live-pass">
             <section className="desktop-pass-info">
@@ -42,7 +43,7 @@ function DesktopPass({ pass }) {
                         <p>Live code not available</p>
                     </div>
                     <div className="desktop-pass-meta">
-                        <div><small>Student</small><span>{getUser('student').name}</span></div>
+                        <div><small>Student</small><span>{user?.name || 'Student'}</span></div>
                         <div><small>Date</small><span>{pass.date} Dec · {pass.time}</span></div>
                         <div><small>{pass.demo ? 'Demo amount' : 'Amount'}</small><span>{pass.price}</span></div>
                     </div>

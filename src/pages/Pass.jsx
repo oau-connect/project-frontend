@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getBookings } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
 import BottomNav from '../components/BottomNav'
 import './Pass.css'
 import DesktopPass from './DesktopPass'
@@ -8,8 +9,9 @@ import LivePass from './LivePass'
 import './MobilePass.css'
 
 function Pass() {
+    const { user } = useAuth()
     const [activeTab, setActiveTab] = useState('upcoming')
-    const [passes] = useState(getBookings)
+    const [passes] = useState(() => getBookings(user?.id))
     const [selectedPass, setSelectedPass] = useState(null)
 
     const visiblePasses = passes.filter((pass) =>

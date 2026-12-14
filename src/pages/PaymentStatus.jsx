@@ -2,12 +2,14 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useEffect } from 'react'
 import { tutors, classes } from '../data/tutorials'
 import { addBooking } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
 import './PaymentStatus.css'
 import TutorialDetails from './TutorialDetails'
 
 function PaymentStatus() {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
+    const { user } = useAuth()
 
     const id = searchParams.get('id')
 
@@ -33,7 +35,7 @@ function PaymentStatus() {
             if (!allowedStatuses.includes(status)) return
 
             if (status === 'success') {
-                addBooking({
+                addBooking(user?.id, {
                     id: selectedClass.id,
                     title: selectedClass.title,
                     course: selectedClass.course,
@@ -55,7 +57,7 @@ function PaymentStatus() {
         return () => {
             delete window.simulatePayment
         }
-    }, [id, navigate, selectedClass, selectedTutor])
+    }, [id, navigate, selectedClass, selectedTutor, user?.id])
 
     if (!selectedClass) return null
 

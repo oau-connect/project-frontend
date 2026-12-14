@@ -1,6 +1,5 @@
 
 import { Routes, Route } from 'react-router'
-import Home from './pages/Home'
 import Tutorials from './pages/Tutorials'
 import TutorialDetails from './pages/TutorialDetails'
 import TutorProfile from './pages/TutorProfile'
@@ -13,6 +12,8 @@ import Payment from './pages/Payment'
 import PaymentStatus from './pages/PaymentStatus'
 import PaymentResult from './pages/PaymentResult'
 import PaymentHandoff from './pages/PaymentHandoff'
+import RequireAuth from './components/RequireAuth'
+import { PublicOnly, RootRoute } from './components/AuthRedirects'
 
 import {
   Splash,
@@ -39,40 +40,40 @@ function App() {
   return (
     <Routes>
       {/* Authentication */}
-      <Route path="/intro" element={<Intro />} />
-      <Route path="/splash" element={<Splash />} />
-      <Route path="/welcome" element={<Welcome />} />
+      <Route path="/intro" element={<PublicOnly><Intro /></PublicOnly>} />
+      <Route path="/splash" element={<PublicOnly><Splash /></PublicOnly>} />
+      <Route path="/welcome" element={<PublicOnly><Welcome /></PublicOnly>} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/student-onboarding" element={<StudentOnboarding />} />
-      <Route path="/tutor-setup" element={<TutorSetup />} />
-      <Route path="/onboarding" element={<StudentOnboarding />} />
-      <Route path="/tutor/setup" element={<TutorSetup />} />
-      <Route path="/notifications-setup" element={<NotificationSetup />} />
+      <Route path="/student-onboarding" element={<RequireAuth allowedRoles={['student']}><StudentOnboarding /></RequireAuth>} />
+      <Route path="/tutor-setup" element={<RequireAuth allowedRoles={['tutor']}><TutorSetup /></RequireAuth>} />
+      <Route path="/onboarding" element={<RequireAuth allowedRoles={['student']}><StudentOnboarding /></RequireAuth>} />
+      <Route path="/tutor/setup" element={<RequireAuth allowedRoles={['tutor']}><TutorSetup /></RequireAuth>} />
+      <Route path="/notifications-setup" element={<RequireAuth allowedRoles={['student', 'tutor']}><NotificationSetup /></RequireAuth>} />
 
       {/* Main app */}
-      <Route path="/" element={<Home />} />
-      <Route path="/week" element={<Week />} />
-      <Route path="/tutorials" element={<Tutorials />} />
-      <Route path="/tutorials/details" element={<TutorialDetails />} />
-      <Route path="/tutor/profile" element={<TutorProfile />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/pass" element={<Pass />} />
-      <Route path="/payment" element={<Payment />} />
-      <Route path="/payment/status" element={<PaymentStatus />} />
-      <Route path="/payment/result" element={<PaymentResult />} />
-      <Route path="/payment/handoff" element={<PaymentHandoff />} />
+      <Route path="/" element={<RootRoute />} />
+      <Route path="/week" element={<RequireAuth allowedRoles={['student']}><Week /></RequireAuth>} />
+      <Route path="/tutorials" element={<RequireAuth allowedRoles={['student', 'tutor']}><Tutorials /></RequireAuth>} />
+      <Route path="/tutorials/details" element={<RequireAuth allowedRoles={['student', 'tutor']}><TutorialDetails /></RequireAuth>} />
+      <Route path="/tutor/profile" element={<RequireAuth allowedRoles={['student']}><TutorProfile /></RequireAuth>} />
+      <Route path="/profile" element={<RequireAuth allowedRoles={['student']}><Profile /></RequireAuth>} />
+      <Route path="/pass" element={<RequireAuth allowedRoles={['student']}><Pass /></RequireAuth>} />
+      <Route path="/payment" element={<RequireAuth allowedRoles={['student']}><Payment /></RequireAuth>} />
+      <Route path="/payment/status" element={<RequireAuth allowedRoles={['student']}><PaymentStatus /></RequireAuth>} />
+      <Route path="/payment/result" element={<RequireAuth allowedRoles={['student']}><PaymentResult /></RequireAuth>} />
+      <Route path="/payment/handoff" element={<RequireAuth allowedRoles={['student']}><PaymentHandoff /></RequireAuth>} />
 
       {/* Tutor pages */}
-      <Route path="/tutor/dashboard" element={<TutorDashboard />} />
-      <Route path="/tutor/tutorials" element={<TutorTutorials />} />
-      <Route path="/tutor/create" element={<TutorCreate />} />
-      <Route path="/tutor/participants" element={<TutorParticipants />} />
-      <Route path="/tutor/scanner" element={<TutorScanner />} />
-      <Route path="/tutor/manual" element={<TutorManual />} />
-      <Route path="/tutor/result" element={<TutorResult />} />
-      <Route path="/tutor/news" element={<TutorNews />} />
-      <Route path="/tutor/account" element={<TutorAccount />} />
+      <Route path="/tutor/dashboard" element={<RequireAuth allowedRoles={['tutor']}><TutorDashboard /></RequireAuth>} />
+      <Route path="/tutor/tutorials" element={<RequireAuth allowedRoles={['tutor']}><TutorTutorials /></RequireAuth>} />
+      <Route path="/tutor/create" element={<RequireAuth allowedRoles={['tutor']}><TutorCreate /></RequireAuth>} />
+      <Route path="/tutor/participants" element={<RequireAuth allowedRoles={['tutor']}><TutorParticipants /></RequireAuth>} />
+      <Route path="/tutor/scanner" element={<RequireAuth allowedRoles={['tutor']}><TutorScanner /></RequireAuth>} />
+      <Route path="/tutor/manual" element={<RequireAuth allowedRoles={['tutor']}><TutorManual /></RequireAuth>} />
+      <Route path="/tutor/result" element={<RequireAuth allowedRoles={['tutor']}><TutorResult /></RequireAuth>} />
+      <Route path="/tutor/news" element={<RequireAuth allowedRoles={['tutor']}><TutorNews /></RequireAuth>} />
+      <Route path="/tutor/account" element={<RequireAuth allowedRoles={['tutor']}><TutorAccount /></RequireAuth>} />
     </Routes>
   )
 }

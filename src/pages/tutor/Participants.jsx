@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { initialCheckins } from './participantData'
 import './Participants.css'
 import { Modal } from './TutorFinish'
-import { getRoster, readLocal } from './tutorStorage'
+import { getRoster, readLocal, writeLocal } from './tutorStorage'
+import { useAuth } from '../../context/useAuth'
 
 function Icon({ name }) {
     return <img className="pp-icon" src={`/brand/icons/${name}.svg`} alt="" />
@@ -14,23 +14,24 @@ function Avatar({ person }) {
 }
 
 export default function Participants({ tutorials }) {
+    const { user } = useAuth()
     const [params] = useSearchParams()
     const id = params.get('id') || 'data-structures'
     const tutorial = tutorials.find(item => item.id === id)
-    const [roster, setRoster] = useState(() => getRoster(id))
+    const [roster, setRoster] = useState(() => getRoster(id, user?.id))
     const [selected, setSelected] = useState(null)
     const [action, setAction] = useState('')
     const [note, setNote] = useState('')
 
     function manage() {
         if (!note.trim()) return
-        const changes = readLocal('oc-roster-changes', {})
+        const changes = readLocal('oc-roster-changes', {}, user?.id)
         const previous = changes[id] || {}
         const patch = action === 'remove' ? { removed: true } : { paid: true, payment: 'Free', complimentary: true }
-        localStorage.setItem('oc-roster-changes', JSON.stringify({ ...changes, [id]: { ...previous, [selected.id]: { ...previous[selected.id], ...patch } } }))
-        const messages = readLocal('oc-student-notes', [])
-        localStorage.setItem('oc-student-notes', JSON.stringify([...messages, { tutorialId: id, studentId: selected.id, action, note, createdAt: new Date().toISOString() }]))
-        setRoster(getRoster(id))
+        writeLocal('oc-roster-changes', { ...changes, [id]: { ...previous, [selected.id]: { ...previous[selected.id], ...patch } } }, user?.id)
+        const messages = readLocal('oc-student-notes', [], user?.id)
+        writeLocal('oc-student-notes', [...messages, { tutorialId: id, studentId: selected.id, action, note, createdAt: new Date().toISOString() }], user?.id)
+        setRoster(getRoster(id, user?.id))
         setSelected(null)
         setAction('')
         setNote('')
@@ -39,13 +40,7 @@ export default function Participants({ tutorials }) {
     const [tab, setTab] = useState('Students')
     const [search, setSearch] = useState('')
     const [notice, setNotice] = useState('')
-    const [checked, setChecked] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem('oc-tutor-checkins')) || initialCheckins
-        } catch {
-            return initialCheckins
-        }
-    })
+    const [checked, setChecked] = useState(() => readLocal('oc-tutor-checkins', [], user?.id))
     const paid = roster.filter(person => person.paid)
     const waiting = roster.filter(person => !person.paid)
     const present = paid.filter(person => checked.includes(person.id))
@@ -70,7 +65,7 @@ export default function Participants({ tutorials }) {
     function checkIn(person) {
         if (!person.paid || checked.includes(person.id)) return
         const next = [...checked, person.id]
-        localStorage.setItem('oc-tutor-checkins', JSON.stringify(next))
+        writeLocal('oc-tutor-checkins', next, user?.id)
         setChecked(next)
         setNotice(`${person.name} checked in (demo)`)
     }

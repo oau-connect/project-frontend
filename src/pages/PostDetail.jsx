@@ -21,7 +21,7 @@ export default function PostDetail() {
     }, [open]);
     if (!open)
         return null;
-    return (<dialog ref={dialog} className="oc-post-sheet" aria-labelledby="oc-post-title" onCancel={e => { e.preventDefault(); close(); }} onClick={e => {
+    return (<dialog ref={dialog} className="oc-post-sheet motion-dialog motion-bottom-sheet" aria-labelledby="oc-post-title" onCancel={e => { e.preventDefault(); close(); }} onClick={e => {
         if (e.target === e.currentTarget)
             close();
     }}>

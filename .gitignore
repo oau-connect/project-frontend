@@ -1,6 +1,18 @@
 # Logs
 logs
 *.log
+*.tmp
+*.temp
+*.token
+*.secret
+*.secrets
+*.pem
+*.key
+*.p12
+*.pfx
+credentials/
+secrets/
+.secrets/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

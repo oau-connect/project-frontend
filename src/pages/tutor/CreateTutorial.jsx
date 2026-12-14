@@ -1,6 +1,7 @@
-import { getUser } from '../../utils/account'
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
+import { useAuth } from '../../context/useAuth'
+import { readLocal, writeLocal } from './tutorStorage'
 import './CreateTutorial.css'
 
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -33,6 +34,7 @@ function Field({ icon, label, value, note, onClick }) {
 }
 
 function Preview({ form }) {
+    const { user } = useAuth()
     return (
         <article className="ct-preview-card">
             <div className="ct-banner">
@@ -41,7 +43,7 @@ function Preview({ form }) {
             </div>
             <div className="ct-preview-body">
                 <h3>{form.title || 'Tutorial title'}</h3>
-                <p className="ct-tutor"><span>{getUser('tutor').firstName[0]}</span> {getUser('tutor').name}</p>
+                <p className="ct-tutor"><span>{user?.firstName?.[0] || 'T'}</span> {user?.name || 'Tutor'}</p>
                 <p>{form.start}–{form.end} · {form.room || 'Room not set'}</p>
                 <footer><strong>{money(form.price)}</strong><span>{form.seats === 'unlimited' ? 'Unlimited seats' : `${form.seats} seats`}</span></footer>
             </div>
@@ -51,6 +53,7 @@ function Preview({ form }) {
 
 export default function CreateTutorial({ tutorials, saveTutorials }) {
     const navigate = useNavigate()
+    const { user } = useAuth()
     const [form, setForm] = useState(emptyForm)
     const [draftId, setDraftId] = useState(null)
     const [editor, setEditor] = useState('')
@@ -58,20 +61,16 @@ export default function CreateTutorial({ tutorials, saveTutorials }) {
     const [custom, setCustom] = useState('')
     const [newCourse, setNewCourse] = useState('')
     const [courses, setCourses] = useState(() => {
-        try {
-            const saved = JSON.parse(localStorage.getItem('oc-tutor-courses'))
-            return Array.isArray(saved) ? saved : []
-        } catch {
-            return []
-        }
+        const saved = readLocal('oc-tutor-courses', [], user?.id)
+        return Array.isArray(saved) ? saved : []
     })
     const courseOptions = [...new Set([
         'CSC 201', 'CSC 205', ...courses,
         ...tutorials.map(item => item.course).filter(Boolean), form.course
     ])]
     const [prices, setPrices] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('oc-custom-prices')) || [] }
-        catch { return [] }
+        const saved = readLocal('oc-custom-prices', [], user?.id)
+        return Array.isArray(saved) ? saved : []
     })
     const dialog = useRef(null)
     const upload = useRef(null)
@@ -152,7 +151,7 @@ export default function CreateTutorial({ tutorials, saveTutorials }) {
         const selected = existing || code
         const next = [...new Set([...courses, selected])]
         try {
-            localStorage.setItem('oc-tutor-courses', JSON.stringify(next))
+            writeLocal('oc-tutor-courses', next, user?.id)
             setCourses(next)
             update('course', selected)
             setNewCourse('')
@@ -167,7 +166,7 @@ export default function CreateTutorial({ tutorials, saveTutorials }) {
         if (!Number.isSafeInteger(amount) || amount < 1) return
         const next = [...new Set([...prices, amount])]
         try {
-            localStorage.setItem('oc-custom-prices', JSON.stringify(next))
+            writeLocal('oc-custom-prices', next, user?.id)
             setPrices(next)
             update('price', String(amount))
             setCustom('')
@@ -187,7 +186,7 @@ export default function CreateTutorial({ tutorials, saveTutorials }) {
                     <button type="button" className="ct-change" onClick={() => upload.current.click()}>Change cover</button>
                     <input ref={upload} type="file" accept="image/*" hidden onChange={changeCover} />
                 </div>
-                <div className="ct-sheet">
+                <div className="ct-sheet motion-bottom-sheet">
                     <label className="ct-title-label" htmlFor="ct-title"><span>Title</span><small>New tutorial</small></label>
                     <input id="ct-title" className="ct-title" placeholder="Tutorial title" value={form.title} onChange={event => update('title', event.target.value)} />
                     <p className="ct-section-label">Schedule</p>
@@ -218,7 +217,7 @@ export default function CreateTutorial({ tutorials, saveTutorials }) {
                     <button type="button" className="ct-mobile-preview" onClick={() => openEditor('Preview as a student')}>Preview as a student</button>
                 </div>
             </aside>
-            <dialog ref={dialog} className="ct-dialog" onCancel={() => setEditor('')} onClick={event => { if (event.target === dialog.current) setEditor('') }}>
+            <dialog ref={dialog} className="ct-dialog motion-dialog" onCancel={() => setEditor('')} onClick={event => { if (event.target === dialog.current) setEditor('') }}>
                 <div className="ct-dialog-inner">
                     <header><h2>{editor}</h2><button type="button" aria-label="Close" onClick={() => setEditor('')}>×</button></header>
                     {editor === 'Course' && (

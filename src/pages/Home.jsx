@@ -1,6 +1,6 @@
-import { getUser } from '../utils/account'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../context/useAuth'
 import BottomNav, { BrandIcon } from '../components/BottomNav'
 import { getBookings } from '../utils/bookings'
 import { tutors, classes } from '../data/tutorials'
@@ -60,18 +60,20 @@ function Home() {
 
   // Student information and bookings
 
-  const [bookings] = useState(getBookings)
-  const [profile] = useState(() => getUser('student'))
+  const { user } = useAuth()
+  const [bookings] = useState(() => getBookings(user?.id))
+  const profile = user || { firstName: '', courses: [] }
 
   const booking = bookings.find(
     (item) => item.status === 'Upcoming'
   )
 
+  const welcomeKey = `oc-home-welcome:${user?.id || 'anonymous'}`
 
   // Homepage states
 
   const [welcome, setWelcome] = useState(
-    () => !sessionStorage.getItem('oc-home-welcome')
+    () => !sessionStorage.getItem(welcomeKey)
   )
 
   const [filter, setFilter] = useState('For you')
@@ -123,13 +125,13 @@ function Home() {
   // Dismiss the first-visit welcome message
 
   function dismissWelcome() {
-    sessionStorage.setItem('oc-home-welcome', '1')
+    sessionStorage.setItem(welcomeKey, '1')
     setWelcome(false)
   }
 
 
   return (
-    <div className="home-page oc-home">
+    <div className="home-page oc-home motion-page">
 
       {/* Homepage header */}
 
@@ -207,7 +209,7 @@ function Home() {
 
           {!booking && welcome && (
 
-            <div className="oc-welcome-toast">
+            <div className="oc-welcome-toast motion-notification">
 
               <img
                 src="/brand/logo/oau-connect-mark-white.svg"

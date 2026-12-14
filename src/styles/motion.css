@@ -1,0 +1,98 @@
+.motion-page {
+    animation: motion-page-enter var(--dur-base, 250ms) var(--ease, ease-out) both;
+}
+
+.motion-button {
+    transition: transform var(--dur-fast, 150ms) var(--ease, ease-out),
+        box-shadow var(--dur-fast, 150ms) var(--ease, ease-out),
+        background-color var(--dur-fast, 150ms) var(--ease, ease-out);
+}
+
+.motion-card {
+    transition: transform var(--dur-base, 250ms) var(--ease, ease-out),
+        box-shadow var(--dur-base, 250ms) var(--ease, ease-out),
+        border-color var(--dur-base, 250ms) var(--ease, ease-out);
+}
+
+.motion-dialog[open] {
+    animation: motion-dialog-enter var(--dur-base, 250ms) var(--ease, ease-out) both;
+}
+
+.motion-bottom-sheet {
+    animation: motion-sheet-enter var(--dur-base, 250ms) var(--ease, ease-out) both;
+}
+
+.motion-dropdown {
+    animation: motion-dropdown-enter var(--dur-fast, 150ms) var(--ease, ease-out) both;
+}
+
+.motion-nav-indicator {
+    transition: color var(--dur-fast, 150ms) ease,
+        background-color var(--dur-fast, 150ms) ease,
+        transform var(--dur-fast, 150ms) var(--ease, ease-out);
+}
+
+.motion-notification {
+    animation: motion-notification-enter var(--dur-base, 250ms) var(--ease, ease-out) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .motion-button:not(:disabled):hover {
+        transform: translateY(-1px);
+    }
+
+    .motion-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-card, 0 8px 24px #12142a0d);
+    }
+}
+
+.motion-button:not(:disabled):active {
+    transform: scale(0.98);
+}
+
+@keyframes motion-page-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes motion-dialog-enter {
+    from { opacity: 0; transform: translateY(8px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes motion-sheet-enter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-dropdown-enter {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes motion-notification-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .motion-page,
+    .motion-dialog[open],
+    .motion-bottom-sheet,
+    .motion-dropdown,
+    .motion-notification {
+        animation: none;
+    }
+
+    .motion-button,
+    .motion-card,
+    .motion-nav-indicator {
+        transition: none;
+    }
+
+    .motion-button:not(:disabled):active,
+    .motion-card:hover {
+        transform: none;
+    }
+}

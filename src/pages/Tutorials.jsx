@@ -2,6 +2,7 @@
 import { tutors, classes } from '../data/tutorials'
 import { useState } from 'react'
 import { getBookings } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
 import './Tutorials.css'
 import BottomNav, { BrandIcon } from '../components/BottomNav'
 import { Link } from 'react-router'
@@ -23,6 +24,7 @@ function getClassLabel(date) {
 }
 
 function Tutorials() {
+    const { user } = useAuth()
     const [searchOpen, setSearchOpen] = useState(false)
     const [searchTerm, setSearchTerm] = useState('')
     const [selectedDay, setSelectedDay] = useState(13)
@@ -31,7 +33,7 @@ function Tutorials() {
     const [sort, setSort] = useState('Soonest')
     const [notify, setNotify] = useState(false)
 
-    const bookings = getBookings()
+    const bookings = getBookings(user?.id)
     const bookedIds = bookings.map((booking) => booking.id)
 
     const filteredTutors = tutors.filter((tutor) => {

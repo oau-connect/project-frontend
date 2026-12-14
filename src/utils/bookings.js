@@ -1,26 +1,13 @@
-import { getCurrentAccount } from './account'
-const STORAGE_KEY = 'oau-connect-bookings'
+import { readUserStorage, removeUserStorage, writeUserStorage } from './scopedStorage.js'
 
-// Each student account has its own bookings
-function storageKey() {
-    const account = getCurrentAccount('student')
-    return account ? `${STORAGE_KEY}:${account.email}` : STORAGE_KEY
+export function getBookings(userId, storage) {
+    const bookings = readUserStorage('bookings', userId, [], storage)
+    return Array.isArray(bookings) ? bookings : []
 }
 
-export function getBookings() {
-    try {
-        const bookings = JSON.parse(
-            localStorage.getItem(storageKey())
-        )
-
-        return Array.isArray(bookings) ? bookings : []
-    } catch {
-        return []
-    }
-}
-
-export function addBooking(booking) {
-    const existingBookings = getBookings()
+export function addBooking(userId, booking, storage) {
+    if (!userId) throw new Error('An authenticated user is required to add a booking.')
+    const existingBookings = getBookings(userId, storage)
 
     const alreadyBooked = existingBookings.some(
         (item) => item.id === booking.id
@@ -39,20 +26,17 @@ export function addBooking(booking) {
         },
     ]
 
-    localStorage.setItem(
-        storageKey(),
-        JSON.stringify(updatedBookings)
-    )
+    writeUserStorage('bookings', userId, updatedBookings, storage)
 
     return true
 }
 
-export function getBooking(id) {
-    return getBookings().find(
+export function getBooking(id, userId, storage) {
+    return getBookings(userId, storage).find(
         (booking) => booking.id === id
     )
 }
 
-export function clearBookings() {
-    localStorage.removeItem(storageKey())
+export function clearBookings(userId, storage) {
+    removeUserStorage('bookings', userId, storage)
 }

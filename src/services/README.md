@@ -13,12 +13,14 @@ try {
     const health = await api.get('/health', { signal: controller.signal })
 
     const login = await api.post('/auth/login', {
-        body: { email: 'student@example.com', password: 'example-password' },
+        body: { identifier: 'CSC/2024/118', password: 'example-password' },
+        credentials: 'include',
     })
 
     const profile = await api.get('/me', {
         token: login.token,
         signal: controller.signal,
+        credentials: 'include',
     })
 } catch (error) {
     if (error.name === 'AbortError') {
@@ -34,4 +36,4 @@ try {
 }
 ```
 
-`api.get`, `api.post`, `api.patch`, and `api.delete` accept `{ token, signal, headers }`; include `body` for JSON request bodies. The token is sent only as `Authorization: Bearer <token>` when supplied. Requests and errors are never logged by the client. A `204 No Content` response resolves to `undefined`.
+`api.get`, `api.post`, `api.patch`, and `api.delete` accept `{ token, signal, headers, credentials }`; include `body` for JSON request bodies. Use `credentials: 'include'` for the backend's HttpOnly refresh-cookie flow. The token is sent only as `Authorization: Bearer <token>` when supplied; the auth adapter keeps access tokens in memory. Requests and errors are never logged by the client. A `204 No Content` response resolves to `undefined`.

@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { classes } from '../data/tutorials'
 import { getBookings } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
 import BottomNav from '../components/BottomNav'
 import './Week.css'
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 function Week() {
+    const { user } = useAuth()
     const [selectedDay, setSelectedDay] = useState(13)
-    const bookings = getBookings().filter((item) => item.status === 'Upcoming')
+    const bookings = getBookings(user?.id).filter((item) => item.status === 'Upcoming')
     const dailyClasses = bookings
         .filter((item) => Number(item.date) === selectedDay)
         .sort((a, b) => a.time.localeCompare(b.time))

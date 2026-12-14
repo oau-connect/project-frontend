@@ -1,23 +1,8 @@
 import { Navigate, useLocation } from 'react-router'
 import { getAuthAccessDecision } from '../auth/auth-state'
+import { getRoleHomePath } from '../auth/route-policy'
 import { useAuth } from '../context/useAuth'
-
-function DefaultLoadingState() {
-    return <div role="status" aria-live="polite">Checking your session…</div>
-}
-
-function DefaultUnavailableState({ retry }) {
-    return (
-        <section role="alert">
-            <p>Your session could not be checked. Check your connection and try again.</p>
-            <button type="button" onClick={() => void retry()}>Try again</button>
-        </section>
-    )
-}
-
-function DefaultForbiddenState() {
-    return <div role="alert">You do not have access to this page.</div>
-}
+import { ErrorState, LoadingState } from './AsyncState'
 
 export default function RequireAuth({
     children,
@@ -31,11 +16,17 @@ export default function RequireAuth({
     const decision = getAuthAccessDecision({ status, user }, allowedRoles)
 
     if (decision === 'loading') {
-        return loadingFallback ?? <DefaultLoadingState />
+        return loadingFallback ?? <LoadingState label="Checking your session" variant="dashboard" />
     }
 
     if (decision === 'temporarily-unavailable') {
-        return unavailableFallback ?? <DefaultUnavailableState retry={retryRestore} />
+        return unavailableFallback ?? (
+            <ErrorState
+                title="Your session could not be checked"
+                message="Check your connection, then retry. Protected content will remain hidden until your session is verified."
+                onRetry={retryRestore}
+            />
+        )
     }
 
     if (decision === 'unauthenticated') {
@@ -43,7 +34,7 @@ export default function RequireAuth({
     }
 
     if (decision === 'forbidden') {
-        return forbiddenFallback ?? <DefaultForbiddenState />
+        return forbiddenFallback ?? <Navigate to={getRoleHomePath(user.role)} replace />
     }
 
     return children

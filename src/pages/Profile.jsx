@@ -1,14 +1,19 @@
-import { getUser, logOut } from '../utils/account'
 import { Link, useNavigate } from 'react-router'
 import { getBookings } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
+import { getAuthErrorMessage } from '../auth/auth-payloads'
+import { useState } from 'react'
 import BottomNav from '../components/BottomNav'
 import './Profile.css'
 
 
 function Profile() {
     const navigate = useNavigate()
-    const profile = getUser('student')
-    const bookings = getBookings()
+    const { user, logout } = useAuth()
+    const [message, setMessage] = useState('')
+    const [loggingOut, setLoggingOut] = useState(false)
+    const profile = user || { name: 'Student', firstName: 'S', courses: [], level: null, department: null, matric: null }
+    const bookings = getBookings(user?.id)
     const name = profile.name
     const total = bookings.reduce((sum, item) => sum + (Number(String(item.price).replace(/[^0-9.]/g, '')) || 0), 0)
     const rows = [
@@ -17,9 +22,21 @@ function Profile() {
         { icon: 'bell', title: 'Notifications', to: '/notifications-setup' },
         { icon: 'lock', title: 'Login and security' },
     ]
+    async function handleLogout() {
+        setLoggingOut(true)
+        setMessage('')
+        try {
+            await logout()
+            navigate('/login', { replace: true })
+        } catch (error) {
+            setMessage(`Your session could not be closed on the server. ${getAuthErrorMessage(error)}`)
+        } finally {
+            setLoggingOut(false)
+        }
+    }
 
     return (
-        <div className="profile-page student-profile">
+        <div className="profile-page student-profile motion-page">
             <main className="profile-content">
                 <header className="student-identity">
                     <div className="profile-user-avatar">{name.charAt(0)}</div>
@@ -53,9 +70,12 @@ function Profile() {
                     <h3>Support</h3>
                     <div className="student-menu">
                         <button className="profile-menu-item" disabled>Help and feedback</button>
-                        <button className="profile-menu-item student-logout" onClick={() => { logOut('student'); navigate('/login') }}>Log out</button>
+                        <button className="profile-menu-item student-logout" onClick={handleLogout} disabled={loggingOut}>
+                            {loggingOut ? 'Logging out…' : 'Log out'}
+                        </button>
                     </div>
                 </section>
+                {message && <p role="alert">{message}</p>}
             </main>
             <BottomNav />
         </div>

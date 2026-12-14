@@ -70,7 +70,7 @@ function responseError(payload, status) {
     )
 }
 
-async function request(path, { method = 'GET', body, token, signal, headers } = {}) {
+async function request(path, { method = 'GET', body, token, signal, headers, credentials } = {}) {
     const url = buildUrl(path)
     const serializedBody = body === undefined ? undefined : JSON.stringify(body)
     if (body !== undefined && serializedBody === undefined) {
@@ -98,6 +98,7 @@ async function request(path, { method = 'GET', body, token, signal, headers } = 
             headers: requestHeaders,
             ...(serializedBody === undefined ? {} : { body: serializedBody }),
             signal,
+            ...(credentials === undefined ? {} : { credentials }),
         })
     } catch (error) {
         if (isAbortError(error, signal)) {

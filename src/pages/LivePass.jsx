@@ -1,6 +1,6 @@
-import { getUser } from '../utils/account'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { useAuth } from '../context/useAuth'
 import BottomNav from '../components/BottomNav'
 import './LivePass.css'
 
@@ -15,10 +15,10 @@ function TicketField({ label, value }) {
 }
 
 function LivePass({ booking, onClose }) {
-    const [profile] = useState(() => getUser('student'))
+    const { user } = useAuth()
     const [online, setOnline] = useState(navigator.onLine)
     const [now, setNow] = useState(() => new Date())
-    const name = profile.name
+    const name = user?.name || 'Student'
     const expired = booking.status === 'Completed' || (
         booking.expiresAt && Date.parse(booking.expiresAt) <= now.getTime()
     )
@@ -88,7 +88,7 @@ function LivePass({ booking, onClose }) {
                         </header>
                         <div className="live-student">
                             <h2>{name}</h2>
-                            <p>{[profile.level, profile.department].filter(Boolean).join(' · ') || 'Student'}</p>
+                            <p>{[user?.level, user?.department].filter(Boolean).join(' · ') || 'Student'}</p>
                         </div>
                         <div className="live-fields">
                             <TicketField label="Date" value={`${booking.date} Dec`} />

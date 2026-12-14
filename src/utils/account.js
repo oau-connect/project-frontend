@@ -1,15 +1,4 @@
-// Temporary accounts, saved in this browser only.
-// The backend must replace this file: localStorage is not secure.
-
 const ACCOUNTS_KEY = 'oau-connect-accounts'
-
-// Shown when nobody has signed up or logged in
-const demoUsers = {
-    student: { firstName: 'Tolu', lastName: 'Adeyemi', level: '200L', department: 'Computer Science', matric: 'CSC/2024/118' },
-    tutor: { firstName: 'Dayo', lastName: 'Bello', department: '400L Computer Science' },
-}
-
-// Remembers who is logged in, separately for students and tutors
 const currentKey = (role) => `oau-connect-current-${role}`
 
 function getAccounts() {
@@ -35,14 +24,16 @@ async function hashPassword(password) {
 // "0801 234 5678" and "801 234 5678" count as the same number
 const cleanPhone = (phone) => phone.replace(/\D/g, '').slice(-10)
 
-export function getCurrentAccount(role) {
-    const email = localStorage.getItem(currentKey(role))
-    return getAccounts().find((account) => account.role === role && account.email === email)
+export function getCurrentAccount(role, userId) {
+    if (typeof userId !== 'string' || !userId) return null
+    return getAccounts().find((account) =>
+        account.role === role && account.userId === userId
+    ) || null
 }
 
-// The person to show on screen: the logged-in one, or the demo person
-export function getUser(role) {
-    const user = getCurrentAccount(role) || demoUsers[role]
+export function getUser(role, userId) {
+    const user = getCurrentAccount(role, userId)
+    if (!user) return null
     const name = `${user.firstName} ${user.lastName}`.trim()
     return { ...user, name }
 }
@@ -56,7 +47,6 @@ export async function createAccount({ password, ...details }) {
     const account = { ...details, email, phone: cleanPhone(details.phone), passwordHash: await hashPassword(password) }
     saveAccounts([...accounts, account])
     localStorage.setItem(currentKey(account.role), email)
-    sessionStorage.removeItem('oc-home-welcome') // greet the new person again
     return true
 }
 
@@ -77,18 +67,12 @@ export function logOut(role) {
     localStorage.removeItem(currentKey(role))
 }
 
-// Adds details (faculty, matric, bio...) to the logged-in account
-export function updateAccount(role, changes) {
-    let account = getCurrentAccount(role)
-
-    // Opened the setup page without signing up: make a guest account
-    if (!account) {
-        account = { ...demoUsers[role], role, email: `guest-${role}` }
-        saveAccounts([...getAccounts().filter((item) => item.email !== account.email), account])
-        localStorage.setItem(currentKey(role), account.email)
-    }
+export function updateAccount(role, changes, userId) {
+    const account = getCurrentAccount(role, userId)
+    if (!account) return false
 
     saveAccounts(getAccounts().map((item) =>
-        item.email === account.email ? { ...item, ...changes } : item
+        item.userId === userId && item.role === role ? { ...item, ...changes } : item
     ))
+    return true
 }

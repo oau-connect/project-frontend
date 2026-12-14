@@ -14,6 +14,9 @@ Backend: Node.js, TypeScript, Express, PostgreSQL, Prisma, JWT and Novac.
 - SSOT — Single Source of Truth: avoid duplicated state and conflicting data sources.
 - TBD — Test Before Delivery: verify implementations and report actual test results.
 - ST — Systems Thinking: consider how changes affect interconnected features.
+- NHD — No Hardcoded Data: remove simulated production information as its authoritative backend integration becomes available.
+- DSH — Dynamic State Handling: implement loading, success, empty and error states for asynchronous operations.
+- MUI — Motion User Interface: provide consistent, purposeful, accessible animations and interaction feedback.
 
 # Integration rules
 

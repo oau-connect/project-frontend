@@ -1,6 +1,6 @@
-import { getUser } from '../../utils/account'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
+import { useAuth } from '../../context/useAuth'
 import './TutorPages.css'
 import './TutorFinish.css'
 import { CheckIn, NewsManager, Account, TutorialList } from './TutorFinish'
@@ -8,6 +8,7 @@ import './TutorDashboard.css'
 import Participants from './Participants'
 import CreateTutorial from './CreateTutorial'
 import { initialCheckins } from './participantData'
+import { readLocal, writeLocal } from './tutorStorage'
 
 const initialTutorials = [
     { id: 'data-structures', course: 'CSC 201', title: 'Data Structures, exam revision', schedule: 'Sat 4–6 PM', room: 'ETF 2', sessions: '4 in December', price: '5000', seats: '16', status: 'Published' },
@@ -15,18 +16,11 @@ const initialTutorials = [
     { id: 'january', course: 'CSC 201', title: 'January revision', status: 'Draft' },
 ]
 
-function read(key, fallback) {
-    try {
-        return JSON.parse(localStorage.getItem(key)) ?? fallback
-    } catch {
-        return fallback
-    }
-}
-
 function useStored(key, fallback) {
-    const [value, setValue] = useState(() => read(key, fallback))
+    const { user } = useAuth()
+    const [value, setValue] = useState(() => readLocal(key, fallback, user?.id))
     function save(next) {
-        localStorage.setItem(key, JSON.stringify(next))
+        writeLocal(key, next, user?.id)
         setValue(next)
     }
     return [value, save]
@@ -39,6 +33,9 @@ function Icon({ name }) {
 function Layout({ title, children, back = false, dashboard = false }) {
     const [search, setSearch] = useState('')
     const navigate = useNavigate()
+    const { user } = useAuth()
+    const tutorName = user?.name || 'Tutor'
+    const tutorInitial = tutorName.charAt(0) || 'T'
     const links = [
         ['Home', 'home', '/tutor/dashboard'],
         ['Tutorials', 'tutorials', '/tutor/tutorials'],
@@ -64,8 +61,8 @@ function Layout({ title, children, back = false, dashboard = false }) {
                     <Link to="/tutor/tutorials">CSC 205 · Wed</Link>
                 </div>
                 <Link className="tu-nav-profile" to="/tutor/account">
-                    <span className="tu-avatar">{getUser('tutor').firstName[0]}</span>
-                    <div><strong>{getUser('tutor').name}</strong><small>Tutor · CSC 201, 205</small></div>
+                    <span className="tu-avatar">{tutorInitial}</span>
+                    <div><strong>{tutorName}</strong><small>Tutor</small></div>
                     <Icon name="settings" />
                 </Link>
             </nav>
@@ -99,6 +96,7 @@ const chartMonths = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const chartHeights = [28, 40, 36, 52, 66, 100]
 
 export function TutorDashboard() {
+    const { user } = useAuth()
     const [period, setPeriod] = useState('Month')
     const [tutorials] = useStored('oc-tutor-tutorials', initialTutorials)
     const [posts] = useStored('oc-tutor-posts', [])
@@ -116,10 +114,10 @@ export function TutorDashboard() {
             <section className="tu-hero">
                 <div className="tu-hero-top">
                     <span>Tutor</span>
-                    <Link to="/tutor/account" aria-label="Tutor profile" className="tu-avatar">{getUser('tutor').firstName[0]}</Link>
+                    <Link to="/tutor/account" aria-label="Tutor profile" className="tu-avatar">{user?.firstName?.[0] || 'T'}</Link>
                 </div>
                 <small>Today · CSC 201 at 16:00 · ETF 2</small>
-                <h1>Hi, {getUser('tutor').firstName}</h1>
+                <h1>Hi, {user?.firstName || 'Tutor'}</h1>
                 <p className="tu-hero-summary">14 of 16 students have paid. Doors open at 15:45.</p>
                 <div className="tu-desktop-actions">
                     <Link className="tu-action" to="/tutor/scanner">

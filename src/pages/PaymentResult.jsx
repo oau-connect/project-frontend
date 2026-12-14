@@ -1,11 +1,13 @@
 import { useNavigate, useSearchParams } from 'react-router'
 import { classes, tutors } from '../data/tutorials'
 import { getBooking } from '../utils/bookings'
+import { useAuth } from '../context/useAuth'
 import './PaymentResult.css'
 
 function PaymentResult() {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
+    const { user } = useAuth()
 
     const id = searchParams.get('id')
     const status = searchParams.get('status')
@@ -18,7 +20,7 @@ function PaymentResult() {
         (tutor) => tutor.id === selectedClass?.tutorId
     )
 
-    const booking = getBooking(id)
+    const booking = getBooking(id, user?.id)
 
     if (!selectedClass) {
         return null
