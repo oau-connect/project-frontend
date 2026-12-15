@@ -1,0 +1,77 @@
+.icon-button {
+    --icon-button-size: 44px;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 var(--icon-button-size);
+    width: var(--icon-button-size);
+    min-width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    min-height: var(--icon-button-size);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.icon-button--sm {
+    --icon-button-size: 36px;
+}
+
+.icon-button--md {
+    --icon-button-size: 44px;
+}
+
+.icon-button--lg {
+    --icon-button-size: 56px;
+}
+
+.icon-button__content {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    line-height: 1;
+}
+
+.icon-button__content > img,
+.icon-button__content > svg {
+    display: block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+.icon-button:focus-visible {
+    outline: 3px solid #777be0;
+    outline-offset: 3px;
+}
+
+.icon-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .icon-button:not(:disabled):hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px #12142a1a;
+    }
+}
+
+.icon-button:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon-button {
+        transition: none;
+    }
+
+    .icon-button:not(:disabled):hover,
+    .icon-button:not(:disabled):active {
+        transform: none;
+    }
+}

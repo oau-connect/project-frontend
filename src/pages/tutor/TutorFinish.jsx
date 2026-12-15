@@ -1,9 +1,9 @@
 import './ScannerDialogs.css'
 import './NewsManager.css'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
-import { initialCheckins } from './participantData'
-import { readLocal, writeLocal, getRoster } from './tutorStorage'
+import { Link, useNavigate } from 'react-router'
+import IconButton from '../../components/IconButton'
+import { readLocal, writeLocal } from './tutorStorage'
 import { useAuth } from '../../context/useAuth'
 import { getAuthErrorMessage } from '../../auth/auth-payloads'
 
@@ -34,224 +34,13 @@ export function Modal({ children, close, title }) {
             if (event.target === event.currentTarget) close()
         }}>
             <div className="tf-dialog-inner">
-                <header className="tf-row"><h2>{title}</h2><button onClick={close} aria-label="Close">×</button></header>
+                <header className="tf-row">
+                    <h2>{title}</h2>
+                    <IconButton label="Close dialog" size="sm" onClick={close}>×</IconButton>
+                </header>
                 {children}
             </div>
         </dialog>
-    )
-}
-
-export function TutorialList({ tutorials, save }) {
-    const [params] = useSearchParams()
-    const [search, setSearch] = useState(params.get('search') || '')
-    const [selected, setSelected] = useState(null)
-    const visible = tutorials.filter(item => `${item.title} ${item.course}`.toLowerCase().includes(search.toLowerCase()))
-    return (
-        <section className="tf-page tf-tutorials">
-            <label className="tf-search"><Icon name="search" /><input placeholder="Search my tutorials" value={search} onChange={event => setSearch(event.target.value)} /></label>
-            {!tutorials.length ? (
-                <div className="tf-empty">
-                    <img src="/brand/photos/tutor-whiteboard.jpg" alt="Tutor teaching" />
-                    <h1>No tutorials yet</h1>
-                    <p>Set one up in a few minutes. Students who take the course see it on their Home and pay through Novac.</p>
-                    <div className="tf-card"><p>1. Add course, day and room</p><p>2. Set price and seats</p><p>3. Share the link</p></div>
-                </div>
-            ) : (
-                <div className="tf-card">
-                    {visible.map(item => (
-                        <button className="tf-tutorial-row" key={item.id} onClick={() => setSelected(item)}>
-                            <div><small>{item.course}</small><h3>{item.title}</h3><p>{item.schedule || 'Not scheduled yet'} {item.price ? `· ₦${Number(item.price).toLocaleString()}` : ''}</p></div>
-                            <span className={`tf-status ${item.status === 'Draft' ? 'draft' : ''}`}>{item.status}</span>
-                        </button>
-                    ))}
-                    {!visible.length && <p>No matching tutorials.</p>}
-                </div>
-            )}
-            <p className="tf-muted">Drafts are only visible to you.</p>
-            <Link className="tf-primary tf-bottom" to="/tutor/create">{tutorials.length ? 'New tutorial' : 'Create a tutorial'}</Link>
-            {selected && <Modal title={selected.title} close={() => setSelected(null)}>
-                <p>{selected.course} · {selected.schedule || 'Not scheduled yet'}</p>
-                {selected.status === 'Draft' ? <><Link className="tf-primary" to="/tutor/create">Open My drafts to edit</Link><button className="tf-danger" onClick={() => { if (window.confirm('Delete this draft?')) { save(tutorials.filter(item => item.id !== selected.id)); setSelected(null) } }}>Delete draft</button></> : <Link className="tf-primary" to={`/tutor/participants?id=${selected.id}`}>Participants</Link>}
-            </Modal>}
-        </section>
-    )
-}
-
-
-export function CheckIn({ mode }) {
-    const { user } = useAuth()
-    const [params] = useSearchParams()
-    const [desktop, setDesktop] = useState(() => window.innerWidth >= 1000)
-    useEffect(() => {
-        const media = window.matchMedia('(min-width: 1000px)')
-        const change = () => setDesktop(media.matches)
-        media.addEventListener('change', change)
-        return () => media.removeEventListener('change', change)
-    }, [])
-    const navigate = useNavigate()
-    const tutorialId = params.get('tutorial') || (mode === 'scanner' ? params.get('id') : null) || 'data-structures'
-    const tutorial = readLocal('oc-tutor-tutorials', [], user?.id).find(item => item.id === tutorialId)
-    const course = tutorial?.course || 'CSC 201'
-    const roster = getRoster(tutorialId, user?.id)
-    const [checked, save] = useLocal('oc-tutor-checkins', initialCheckins)
-    const [search, setSearch] = useState('')
-    const [blocked, setBlocked] = useState(false)
-    const [stream, setStream] = useState(null)
-    const [torch, setTorch] = useState(false)
-    const [cameraNotice, setCameraNotice] = useState('')
-
-    async function toggleTorch() {
-        const track = stream?.getVideoTracks()[0]
-        if (!track?.getCapabilities?.().torch) {
-            setCameraNotice('Torch unavailable on this camera. Start the camera first.')
-            return
-        }
-        try {
-            await track.applyConstraints({ advanced: [{ torch: !torch }] })
-            setTorch(!torch)
-            setCameraNotice('')
-        } catch {
-            setCameraNotice('Unable to change the torch setting.')
-        }
-    }
-    const video = useRef(null)
-    const active = useRef(true)
-    useEffect(() => { active.current = true; return () => { active.current = false } }, [])
-    useEffect(() => {
-        if (video.current && stream) video.current.srcObject = stream
-        return () => stream?.getTracks().forEach(track => track.stop())
-    }, [stream])
-    async function start() {
-        try {
-            const media = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-            if (!active.current) { media.getTracks().forEach(track => track.stop()); return }
-            setStream(media)
-            setBlocked(false)
-        } catch { setBlocked(true) }
-    }
-    const manual = `/tutor/manual?tutorial=${encodeURIComponent(tutorialId)}`
-    const scanner = `/tutor/scanner?id=${encodeURIComponent(tutorialId)}`
-    const close = () => navigate(`/tutor/participants?id=${encodeURIComponent(tutorialId)}`)
-    const count = roster.filter(person => checked.includes(person.id)).length
-    const person = roster.find(item => item.id === params.get('id'))
-    const allowed = Boolean(person?.paid && checked.includes(person.id) && params.get('accepted') === 'yes')
-    function check(student) {
-        const accepted = student.paid && !checked.includes(student.id)
-        if (accepted) save([...checked, student.id])
-        navigate(`/tutor/result?tutorial=${encodeURIComponent(tutorialId)}&id=${encodeURIComponent(student.id)}&accepted=${accepted ? 'yes' : 'no'}`)
-    }
-    const matches = roster.filter(item => `${item.name} ${item.matric}`.toLowerCase().includes(search.toLowerCase()))
-    const result = (
-        <div className="tf-result">
-            <img src={allowed ? '/brand/illustrations/handshake.jpg' : '/brand/badges/door-closed.jpg'} alt="" />
-            <h1>{allowed ? 'Let them in' : 'Don’t let them in yet'}</h1>
-            <p>{allowed ? 'Paid and booked for today · demo' : 'Payment incomplete, already checked in or pass not recognized.'}</p>
-            {person && <div className="tf-card"><strong>{person.name}</strong><p>{person.course} · {person.matric}</p></div>}
-            <progress value={count} max={roster.length || 1} />
-            <Link className="tf-primary" to={scanner}>Scan next</Link>
-            <Link to={manual}>Check in by name</Link>
-        </div>
-    )
-    const manualContent = (
-        <div className="tf-manual">
-            <div className="tf-manual-title">
-                <h2>Check in by name</h2>
-                <p>{course} · {tutorial?.schedule || 'Sat 16:00'} · {count} of {tutorial?.seats || roster.length} in</p>
-            </div>
-
-            <label className="tf-search">
-                <Icon name="search" />
-                <input placeholder="Name or matric number" value={search} onChange={event => setSearch(event.target.value)} />
-            </label>
-            <p className="tf-muted">{matches.length} students match</p>
-
-            <div className="tf-card">
-                {matches.map(student => {
-                    const isCheckedIn = checked.includes(student.id)
-                    let label = student.paid ? 'Check in' : 'Not paid'
-                    if (isCheckedIn) label = 'Checked in'
-
-                    return (
-                        <div className="tf-person" key={student.id}>
-                            <span className="tf-avatar">{student.name[0]}</span>
-                            <div>
-                                <strong>{student.name}</strong>
-                                <small>{student.course} · {student.matric}</small>
-                            </div>
-                            <button className={label === 'Not paid' ? 'not-paid' : ''} disabled={isCheckedIn} onClick={() => check(student)}>
-                                {label}
-                            </button>
-                        </div>
-                    )
-                })}
-            </div>
-
-            <p className="tf-muted">Ask to see their student ID if the face doesn’t match.</p>
-        </div>
-    )
-    const blockedContent = (
-        <div className="tf-result"><img src="/brand/badges/camera-blocked.jpg" alt="" /><h1>Camera access is off</h1><p>OAU Connect needs the camera to scan passes. Nothing is recorded.</p><div className="tf-card"><p>1. Tap the lock icon next to the web address.</p><p>2. Open Permissions, then Camera.</p><p>3. Choose Allow, then come back and tap Try again.</p></div><button className="tf-primary" onClick={start}>Try again</button><Link to={manual}>Check in by name instead</Link></div>
-    )
-    const content = mode === 'manual' ? manualContent : mode === 'result' ? result : blockedContent
-    if (mode !== 'scanner' || blocked) return <section className="tf-check-page">{desktop ? <Modal title={course} close={close}>{content}</Modal> : <><button className="tf-back" onClick={close} aria-label="Back"><Icon name="chevron-left" /></button>{content}</>}</section>
-    return (
-        <section className="tf-scanner">
-            <div className="tf-camera">
-                {stream ? <video ref={video} autoPlay muted playsInline /> : <img src="/brand/photos/campus-walkway.jpg" alt="Campus preview, camera off" />}
-                <div className="tf-camera-top">
-                    <button onClick={close} aria-label="Back">
-                        <Icon name="chevron-left" />
-                    </button>
-                    <span>
-                        {course} · {tutorial?.schedule || 'Sat 16:00'}
-                        <small>{count} of {tutorial?.seats || roster.length} checked in</small>
-                    </span>
-                    <button onClick={toggleTorch} aria-label="Toggle torch" aria-pressed={torch}>
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                            <path d="M7 3h10l-2 7v11H9V10Z M9 10h6" />
-                        </svg>
-                    </button>
-                </div>
-                <div className="tf-frame"><i /><i /><i /><i /></div>
-                {!stream && <span className="tf-camera-label">Camera off · preview</span>}
-            </div>
-            <div className="tf-scan-panel">
-                <div className="tf-mobile-scanner-copy">
-                    <h2>Point at the student’s pass</h2>
-                    <p>Camera preview only. Pass verification is not connected.</p>
-                </div>
-                <div className="tf-desktop-scanner-status">
-                    <span className="tf-status">Camera preview</span>
-                    <Icon name="scan" />
-                    <h2>Ready to check in</h2>
-                    <p>Start the webcam or check in by name. Secure pass verification is not connected.</p>
-                    <div className="tf-row">
-                        <progress value={count} max={roster.length || 1} />
-                        <strong>{count} / {roster.length} in</strong>
-                    </div>
-                </div>
-                {cameraNotice && <p role="status">{cameraNotice}</p>}
-                <button className="tf-primary tf-camera-start" onClick={stream ? () => setStream(null) : start}>
-                    {stream ? 'Stop camera' : 'Scan'}
-                </button>
-                <div className="tf-desktop-roster">
-                    <header className="tf-row">
-                        <h3>Checked in</h3>
-                        <Link to={`/tutor/participants?id=${encodeURIComponent(tutorialId)}`}>All students</Link>
-                    </header>
-                    <div className="tf-roster-card">
-                        {roster.filter(item => checked.includes(item.id)).slice(0, 3).map(item => (
-                            <div className="tf-person" key={item.id}>
-                                <span className="tf-avatar">{item.name[0]}</span>
-                                <strong>{item.name}</strong>
-                                <span>{item.time || 'Today'}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                <Link className="tf-manual-link" to={manual}>Check in by name or matric number</Link>
-            </div>
-        </section>
     )
 }
 
@@ -291,7 +80,7 @@ export function NewsManager() {
     return (
         <section className={`tf-news oc-news-editor ${showPosts ? 'tf-show-posts' : ''}`}>
             <form className="tf-compose" onSubmit={event => { event.preventDefault(); store('Published') }}>
-                <header className="tf-row"><Link to="/tutor/dashboard" aria-label="Back"><Icon name="chevron-left" /></Link><h2>{editing ? 'Edit post' : 'New post'}</h2><button className="tf-primary">Post</button></header>
+                <header className="tf-row"><Link className="icon-button icon-button--md" to="/tutor/dashboard" aria-label="Back"><Icon name="chevron-left" /></Link><h2>{editing ? 'Edit post' : 'New post'}</h2><button className="tf-primary">Post</button></header>
                 <div className="tf-author">
                     {readLocal('oc-tutor-account', {}, user?.id).photo ? (
                         <img className="tf-avatar" src={readLocal('oc-tutor-account', {}, user?.id).photo} alt="" />

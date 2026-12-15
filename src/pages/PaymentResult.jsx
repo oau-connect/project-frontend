@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
+import IconButton from '../components/IconButton'
 import { classes, tutors } from '../data/tutorials'
 import { getBooking } from '../utils/bookings'
 import { useAuth } from '../context/useAuth'
@@ -123,13 +124,13 @@ function PaymentResult() {
             <div className="pr-page pr-failed">
 
                 <header className="pr-header">
-                    <button
+                    <IconButton
                         className="pr-back"
-                        aria-label="Go back"
+                        label="Go back"
                         onClick={() => navigate(-1)}
                     >
                         ‹
-                    </button>
+                    </IconButton>
 
                     <span>
                         {selectedClass.course} · {price}
@@ -194,13 +195,13 @@ function PaymentResult() {
                         alt=""
                     />
 
-                    <button
+                    <IconButton
                         className="pr-close"
-                        aria-label="Close"
+                        label="Close"
                         onClick={() => navigate('/')}
                     >
                         ×
-                    </button>
+                    </IconButton>
                 </div>
 
                 <section className="pr-pending-panel">
@@ -257,13 +258,13 @@ function PaymentResult() {
             <div className="pr-page pr-timeout">
 
                 <header className="pr-header">
-                    <button
+                    <IconButton
                         className="pr-back"
-                        aria-label="Go back"
+                        label="Go back"
                         onClick={() => navigate(-1)}
                     >
                         ‹
-                    </button>
+                    </IconButton>
                 </header>
 
                 <main className="pr-content">

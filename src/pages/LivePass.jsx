@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../context/useAuth'
 import BottomNav from '../components/BottomNav'
+import IconButton from '../components/IconButton'
 import './LivePass.css'
 
 
@@ -51,7 +52,7 @@ function LivePass({ booking, onClose }) {
     return (
         <div className="live-page">
             <header className="live-topbar">
-                <button onClick={onClose} aria-label="Back to my passes">×</button>
+                <IconButton className="live-pass-back" onClick={onClose} label="Back to my passes">×</IconButton>
                 <strong>Your pass</strong>
             </header>
 

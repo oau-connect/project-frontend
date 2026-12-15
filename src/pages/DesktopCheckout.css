@@ -48,6 +48,10 @@
     color: white;
     font-weight: 600;
 }
+.desktop-checkout-card button:disabled {
+    cursor: not-allowed;
+    opacity: .58;
+}
 .desktop-checkout-security {
     display: flex;
     align-items: flex-start;

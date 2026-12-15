@@ -1,6 +1,6 @@
 # OAU Connect Frontend Integration Roadmap
 
-This roadmap records prototype data and integration work still outstanding after the authentication and route-protection batch. It is based on the frontend source and the backend route registrations inspected for this batch. The frontend remains the only repository changed.
+This roadmap records prototype data and integration work still outstanding after Batch 3. It is based on the frontend source and backend contracts inspected for the batch.
 
 ## Current batch
 
@@ -11,21 +11,28 @@ This roadmap records prototype data and integration work still outstanding after
 - Reusable skeleton, error, empty-state and motion primitives are in `src/components/AsyncState.jsx`, `src/components/AsyncState.css` and `src/styles/motion.css`.
 - Prototype bookings and tutor data are scoped to the authenticated backend user ID through `src/utils/scopedStorage.js`; old unscoped values are ignored, not migrated or deleted.
 - The legacy account helper no longer supplies demo identities or creates guest profiles. The tutor roster no longer seeds demo student/check-in records.
+- Batch 3 connects student tutorial discovery, details, tutor profiles, enrolment status, Home and Week schedules to the backend. Dates are generated in the `Africa/Lagos` timezone; no tutorial catalogue or calendar dates are fabricated.
+- Tutorial data uses `src/services/tutorials.js`; reusable resource lifecycles and tutorial skeletons use `src/hooks/useAsyncResource.js` and `src/components/AsyncState.jsx`.
+- Joining calls the existing enrolment endpoint and uses only its validated checkout URL. Payment confirmation remains server-authoritative and out of scope.
+- Batch 3C replaces tutor tutorial mock records and the minimal popup with a responsive management sheet/modal backed by `GET /tutor/tutorials`, `POST /tutorials`, `PATCH /tutorials/:id`, `POST /tutorials/:id/publish` and `POST /tutorials/:id/close`.
+- The management page uses real status, schedule, venue, price and capacity. Published active-enrolment counts come from `GET /tutorials`; counts for drafts/closed tutorials remain unavailable from current contracts and are labelled as such. The backend has no delete-draft endpoint.
+- Closing only changes tutorial status; it does not revoke existing paid access. Participant records, analytics and check-in actions are explicitly unavailable until their APIs are integrated.
+- Tutor dashboard revenue and unsupported metric samples have been removed. Only the live-tutorial count is currently backed by the tutor tutorial list; active unique students, attendance rate and tutor published-post counts remain unavailable.
+- Circular icon actions use `src/components/IconButton.jsx` and shared sizing, focus, motion and reduced-motion styles in `src/components/IconButton.css`.
+- Batch 3F restores the tutor dashboard, My Tutorials and scanner visual structure from the local mobile and desktop Figma exports while keeping revenue, attendance, participant and unsupported news metrics unavailable rather than fabricated. The tutorial management modal/sheet uses a sticky action footer and circular close control.
 
 ## Remaining prototype data and replacement plan
 
 | Area | Remaining frontend source | Current dependency | Replacement plan |
 | --- | --- | --- | --- |
-| Tutorial catalogue and discovery | `src/data/tutorials.js`, `src/pages/Tutorials.jsx`, `src/pages/Home.jsx` | Hardcoded tutor/tutorial cards, images, dates, prices, seat counts, course filters, recommendations and counts | Batch 3: use authenticated `GET /tutorials` and `GET /tutorials/:id`; render actual availability and schedule-derived counts. Remove the local catalogue as production truth. |
-| Calendar and weekly schedule | `src/pages/Home.jsx`, `src/pages/Tutorials.jsx`, `src/pages/Week.jsx`, `src/utils/bookings.js` | Fixed dates and localStorage-backed simulated bookings/schedules | Batch 3: generate dates in `Africa/Lagos`, handle month/year boundaries, and use backend schedules/enrolment state. Preserve old local bookings without treating them as server enrolments. |
-| Tutorial creation and tutor dashboard | `src/pages/tutor/CreateTutorial.jsx`, `src/pages/tutor/TutorPages.jsx`, `src/pages/tutor/TutorFinish.jsx`, `src/pages/tutor/tutorStorage.js` | Locally stored drafts, course lists, prices, posts/check-ins, earnings, participant and waiting-student statistics, and placeholder reminders | Integrate the verified tutor tutorial list/create/update/publish/close routes. Confirm each request/response contract and ownership rules before removing local sources. Derive statistics only from supported backend data. |
-| Enrolment, payment and digital pass | `src/utils/bookings.js`, `src/pages/PaymentStatus.jsx`, `src/pages/Payment.jsx`, `src/pages/Pass.jsx`, `src/pages/LivePass.jsx`, `src/pages/DesktopPass.jsx` | Simulated bookings/payment outcomes and prototype pass state; `PaymentStatus.jsx` includes a development simulation path | Separate integration batch: use only verified enrolment, payment and pass contracts. The inspected payment router exposes authenticated student `GET /payments/:reference/status`; no checkout initiation contract was verified. Remove simulation only when the corresponding authoritative API is available. |
-| Attendance and participant management | `src/pages/tutor/participantData.js`, `src/pages/tutor/Participants.jsx`, tutor scanner/manual-check-in pages | Per-tutor local roster overrides, notes and check-ins remain prototype-only; the demo roster and preseeded check-ins were removed | Integrate after verifying request/response schemas and role/ownership checks for the backend check-in routes. Keep empty states until real data is available; do not copy prototype records into real accounts. |
-| Campus news | `src/pages/Home.jsx`, `src/pages/PostDetail.jsx`, tutor news UI | Static campus announcements and a prototype detail/action view | Add `/news` using the verified authenticated student `GET /news` feed, which is the backend entry point for audience-targeted content. Tutor/admin publishing uses `POST /news`. A dedicated news-detail route was not verified; confirm whether feed items contain all detail content before implementing detail navigation. |
+| Tutor dashboard analytics and revenue | `src/pages/tutor/TutorPages.jsx`, `src/pages/tutor/TutorDashboard.css` | Revenue chart, unique active-student count, attendance rate and published-post count are not provided by current tutor endpoints | Payment batch: add revenue history only after verified payment/payout data is available. Analytics work must provide authoritative aggregates for active unique students, attendance rate, published tutorials and tutor posts; show unavailable states until then. |
+| Participant management and check-in | `src/pages/tutor/TutorPages.jsx`, `src/pages/tutor/TutorFinish.jsx` | No tutor-owned participant listing or analytics API is available. Existing check-in routes are not yet wired to verified UI flows. | Attendance batch: verify student roster, access/payment state and check-in contracts before showing participants or performing check-ins. Add attendance-rate analytics only from persisted records. Scholarship granting and manual payment approval are not intended flows. |
+| Enrolment, payment and digital pass | `src/utils/bookings.js`, `src/pages/PaymentStatus.jsx`, `src/pages/Payment.jsx`, `src/pages/Pass.jsx`, `src/pages/LivePass.jsx`, `src/pages/DesktopPass.jsx` | Simulated bookings/payment outcomes and prototype pass state; `PaymentStatus.jsx` includes a development simulation path | Keep enrolment initiation on `POST /tutorials/:id/enrol`; complete the verified Novac return/verification lifecycle and pass flow in Batch 4. Payment success must come only from backend-verified status, including `GET /payments/:reference/status`. |
+| Campus news and tutor posts | `src/pages/Home.jsx`, `src/pages/PostDetail.jsx`, tutor news UI | Static campus announcements and local-only tutor post composition/listing | News batch: redesign the campus feed, use audience-targeted student `GET /news`, and confirm detail payload support. Tutor/admin `POST /news` exists, but an owned-published-post listing/count contract is required before showing tutor post metrics. |
 | Notifications | `src/pages/Auth.jsx` notification setup and existing notification/bell UI | Prototype preferences, reminders and nonfunctional navigation/actions | Add `/notifications`, `/settings/notifications` only after a persisted inbox/preferences API is agreed. Backend `GET /me/reminders` exists for students, but it is not evidence of an inbox or preference-management contract. Make the notification bell navigate to the inbox when that page is implemented. |
 | Login and Security settings | `src/pages/Auth.jsx`, account/settings UI | Password-recovery placeholder and local account-era flows | Add `/settings/security` only after verified password/email-change contracts, identity verification requirements and session-revocation behavior are provided. No such routes were verified in the inspected auth/profile route modules. |
 | Onboarding catalogues/profile fields | `src/pages/Auth.jsx` | Hardcoded faculty, department, level and course options; tutor department/course/photo inputs; illustrative tutorial/payment/attendance/notification previews | Keep only fields supported by `PATCH /me/profile`; do not imply unsupported fields were saved. Agree a canonical catalogue source if these lists must be institutionally accurate. Preserve clearly illustrative artwork and preview content as design assets, not as real account or campus data. |
-| Prototype actions | `src/pages/PostDetail.jsx`, `src/pages/tutor/Participants.jsx`, `src/pages/tutor/TutorFinish.jsx`, `src/pages/Auth.jsx` | Example worksheet action alerts, local-only participant changes/reminder previews, local tutor settings and browser notification permission UI | Convert actions only when their backend contract and persisted behavior are verified. Until then keep them clearly labeled as unavailable/prototype behavior; do not report local updates as backend success. |
+| Prototype actions | `src/pages/PostDetail.jsx`, `src/pages/tutor/TutorFinish.jsx`, `src/pages/Auth.jsx` | Example worksheet action alerts, local tutor news/profile preferences and browser notification permission UI | Convert actions only when their backend contract and persisted behavior are verified. Until then keep them clearly labeled as unavailable/prototype behavior; do not report local updates as backend success. |
 | Legacy account/session storage | `src/utils/account.js` | Old local account records and role pointers remain in browser storage but are no longer used as authenticated identity; lookup requires an exact backend user ID and has no demo/guest fallback | Keep old browser data untouched. Remove the legacy helper and keys only after confirming no external consumers depend on them. Never bulk-delete localStorage. |
 | Introductory experience | `src/auth/intro-state.js`, `src/pages/Home.jsx` | Intro completion is the only persistent navigation flag; home-greeting dismissal is session-only and keyed by backend user ID | Keep the intro flag as the only persisted navigation decision. |
 
@@ -36,7 +43,7 @@ The source search found the following storage-backed areas; they are not authent
 - `src/auth/intro-state.js`: intro-completion flag.
 - `src/pages/Home.jsx`: session-only `oc-home-welcome:<backend-user-id>` greeting state.
 - `src/utils/bookings.js`: per-user local booking prototypes.
-- `src/pages/tutor/CreateTutorial.jsx`, `src/pages/tutor/TutorPages.jsx`, `src/pages/tutor/TutorFinish.jsx`, `src/pages/tutor/Participants.jsx` and `src/pages/tutor/tutorStorage.js`: per-tutor prototype values (drafts, courses, prices, roster overrides, notes and check-ins).
+- `src/pages/tutor/TutorFinish.jsx` and `src/pages/tutor/tutorStorage.js`: local tutor news drafts/posts and custom course choices remain prototype-only.
 - `src/utils/account.js`: legacy local account records remain stored, but are not used by current authenticated flows and cannot be returned without a matching backend user ID.
 
 Old unscoped booking/tutor keys are ignored and left untouched. No access or refresh token is stored in browser storage.
@@ -45,25 +52,28 @@ No access or refresh token should be added to localStorage or sessionStorage.
 
 ## Verified backend capability and gaps
 
-The inspected backend route registrations provide:
+The backend contracts used or verified for Batch 3 provide:
 
-- Tutorials: authenticated `GET /tutorials` and `GET /tutorials/:id` for students and tutors; tutor-only create, update, publish, close and `GET /tutor/tutorials`.
+- Tutorials: authenticated student/tutor `GET /tutorials` and `GET /tutorials/:id`; `GET /tutors/:id` for public tutor profile fields and published tutorials; tutor-only `GET /tutor/tutorials`, create, update, publish and close.
+- Tutor tutorial management has no delete endpoint. `GET /tutor/tutorials` does not return enrolment counts; published counts are available via the published student/tutor listing. Closed and draft counts are not exposed by the inspected contracts.
+- Enrolment/timetable: student `POST /tutorials/:id/enrol` returns the enrolment ID, payment reference and checkout URL; `GET /me/timetable` returns active paid schedules. Tutorial responses include schedule slots, capacity/remaining seats and the requesting student's enrolment status.
 - News: authenticated student `GET /news`; tutor/admin `POST /news`.
 - Profile: authenticated `GET /me` and `PATCH /me/profile`.
 - Payments: authenticated student `GET /payments/:reference/status`.
 - Check-in: student `GET /me/timetable`, `/me/id` and `/me/reminders`; tutor `POST /checkin` and `/checkin/manual`.
 
-The inspected route registrations did not provide a verified student enrolment/checkout endpoint, notification inbox or preference endpoints, or password/email-change endpoints. Verify any newer backend changes before starting their corresponding frontend batches. Do not treat the routes above as proof of a particular JSON shape; consult their validation, controller and service contracts when implementing.
+No dedicated notification inbox/preferences or password/email-change endpoint was verified. Re-check source contracts before those batches; do not infer request/response shapes from route names.
+
+Capacity counts active paid enrolments. A pending checkout is not a seat reservation, so a future payment batch should define checkout expiry and an atomic reservation/confirmation policy before relying on capacity as protection against simultaneous purchases.
 
 ## Ordered next batches
 
-1. **Batch 3 — Tutorials and calendar:** verify full tutorial contracts; replace tutorial catalogue, fixed dates and simulated availability with backend data; add content-matched skeletons, retryable errors and meaningful empty states; test timezone and month/year boundaries.
-2. **Enrolment and payment:** agree the missing enrolment/checkout contract and verify Novac lifecycle/status semantics; integrate pass/payment only against authoritative responses; remove payment simulation after real flow is covered.
-3. **Attendance:** verify QR/manual check-in contracts and authorization, then replace local rosters/check-ins and fake attendance states with backend data.
-4. **Campus news:** implement `/news` from the targeted feed and confirm whether a detail endpoint or complete feed payload is available.
-5. **Notifications:** request backend inbox, read/unread and persisted preference contracts; then add inbox and notification settings pages and connect the bell.
-6. **Login and Security:** request verified email/password update, reauthentication, recovery and session-revocation contracts before implementing account-security actions.
-7. **Prototype retirement:** remove remaining local account, booking and tutor-state sources only after consumer migration and regression tests; preserve unrelated PWA behavior and users' existing browser data.
+1. **Batch 4 — Payment and digital pass:** verify Novac callback/return and status lifecycle; finish payment, pass and booking state using only backend-verified outcomes. Add revenue charts only from verified payment/payout history. Never treat checkout redirect as successful payment.
+2. **Attendance and participants:** verify QR/manual check-in and tutor-owned roster contracts, then add real participant management and attendance metrics. Do not add scholarships or manual payment approval.
+3. **Campus news redesign:** implement `/news` from the audience-targeted feed, confirm detail support, and request a tutor-owned post listing before displaying published-post analytics.
+4. **Notifications:** request backend inbox, read/unread and persisted preference contracts; then add inbox and notification settings pages and connect the bell.
+5. **Login and Security:** request verified email/password update, reauthentication, recovery and session-revocation contracts before implementing account-security actions.
+6. **Prototype retirement:** remove remaining local account, booking and tutor-news sources only after consumer migration and regression tests; preserve unrelated PWA behavior and users' existing browser data.
 
 ## Cross-cutting acceptance checks
 

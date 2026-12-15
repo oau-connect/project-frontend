@@ -4,6 +4,7 @@ import { createLoginPayload, createSignupPayload, getAuthErrorMessage } from '..
 import { getPostAuthDestination, getRoleHomePath } from '../auth/route-policy';
 import { markIntroCompleted } from '../auth/intro-state';
 import { LoadingState } from '../components/AsyncState';
+import IconButton from '../components/IconButton';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import './Auth.css';
@@ -120,9 +121,9 @@ export function Signup() {
     }
     return (<main className="auth-page motion-page">
         <header className="auth-page-header">
-            <button className="auth-back-button" onClick={() => navigate(-1)} aria-label="Go back">
+            <IconButton className="auth-back-button" onClick={() => navigate(-1)} label="Go back" size="lg">
                 <img src="/brand/icons/chevron-left.svg" alt="" />
-            </button>
+            </IconButton>
             <h1>Create your account</h1>
         </header>
         <p className="auth-intro">
@@ -246,9 +247,9 @@ export function Login() {
         }
     }
     return (<main className="auth-page login-page motion-page">
-        <button className="auth-back-button" onClick={() => navigate(-1)} aria-label="Go back">
+        <IconButton className="auth-back-button" onClick={() => navigate(-1)} label="Go back" size="lg">
             <img src="/brand/icons/chevron-left.svg" alt="" />
-        </button>
+        </IconButton>
         <div className="login-heading">
             <Logo large />
             <h1>Welcome back</h1>
@@ -387,14 +388,14 @@ export function StudentOnboarding() {
     }
     return (<main className="onboarding-page motion-page">
         <header className="onboarding-top">
-            <button className="auth-back-button" onClick={() => {
+            <IconButton className="auth-back-button" onClick={() => {
                 if (step === 1)
                     navigate('/signup');
                 else
                     setStep(step - 1);
-            }}>
+            }} label="Go back" size="lg">
                 <img src="/brand/icons/chevron-left.svg" alt="" />
-            </button>
+            </IconButton>
             <div className="onboarding-progress">
                 {[1, 2, 3].map((number) => (<span key={number} className={step >= number ? 'completed' : ''} />))}
             </div>
@@ -526,9 +527,9 @@ export function TutorSetup() {
         }
     }
     return (<main className="auth-page tutor-setup-page motion-page">
-        <button className="auth-back-button" onClick={() => navigate('/signup')}>
+        <IconButton className="auth-back-button" onClick={() => navigate('/signup')} label="Go to signup" size="lg">
             <img src="/brand/icons/chevron-left.svg" alt="" />
-        </button>
+        </IconButton>
         <p className="tutor-setup-eyebrow">TUTOR PROFILE</p>
         <h1>Tell students who's teaching</h1>
         <p className="auth-intro">Display name and bio sync to your account. Department, courses and photo are not supported by the current profile API yet.</p>

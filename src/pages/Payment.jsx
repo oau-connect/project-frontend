@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
+import IconButton from '../components/IconButton'
 import { tutors, classes } from '../data/tutorials'
 import './Payment.css'
 import TutorialDetails from './TutorialDetails'
@@ -53,16 +54,16 @@ function Payment() {
         <div className="checkout-page">
 
             <header className="checkout-header">
-                <button
+                <IconButton
                     className="checkout-back"
                     onClick={() => navigate(-1)}
-                    aria-label="Go back"
+                    label="Go back"
                 >
                     <img
                         src="/brand/icons/chevron-left.svg"
                         alt=""
                     />
-                </button>
+                </IconButton>
 
                 <h2>Confirm payment</h2>
             </header>

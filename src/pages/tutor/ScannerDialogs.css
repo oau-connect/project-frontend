@@ -23,9 +23,7 @@ dialog.oc-centered-dialog::backdrop {
 .oc-centered-dialog .tf-dialog-inner > header { margin-bottom: 24px; }
 .oc-centered-dialog .tf-dialog-inner > header h2 { margin: 0; font-size: 21px; }
 .oc-centered-dialog .tf-dialog-inner > header > button {
-    display: grid; place-items: center; width: 40px; height: 40px;
-    border: 0; border-radius: 50%; background: #eeedf9; color: #2a2e9e;
-    font-size: 24px; cursor: pointer;
+    background: #eeedf9; color: #2a2e9e; font-size: 24px;
 }
 .oc-centered-dialog .tf-author { gap: 16px; padding: 16px 0; }
 .oc-centered-dialog .tf-author .tf-avatar { width: 64px; height: 64px; }
@@ -36,7 +34,7 @@ dialog.oc-centered-dialog::backdrop {
 .oc-centered-dialog .tf-edit button.tf-danger { border: 1px solid #b8402a; border-radius: 30px; padding: 13px; }
 .oc-centered-dialog button:disabled { opacity: .45; cursor: not-allowed; }
 .tu-shell .tf-scanner .tf-camera-top { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 8px; z-index: 3; }
-.tu-shell .tf-scanner .tf-camera-top > button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #12142acc; color: white; backdrop-filter: blur(8px); cursor: pointer; }
+.tu-shell .tf-scanner .tf-camera-top > button { background: #12142acc; color: white; backdrop-filter: blur(8px); }
 .tu-shell .tf-scanner .tf-camera-top > button img { filter: brightness(0) invert(1); }
 .tu-shell .tf-scanner .tf-camera-top > span { justify-self: center; text-align: center; font-size: 14px; padding: 10px 14px; }
 .tu-shell .tf-scanner .tf-frame { border: 0; border-radius: 0; box-shadow: none; width: 67%; max-width: 330px; }

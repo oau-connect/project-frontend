@@ -1,24 +1,40 @@
-import { useNavigate } from 'react-router'
+import { formatNaira } from '../utils/tutorialCalendar.js'
 import './DesktopCheckout.css'
 
-function DesktopCheckout({ selectedClass, joined, background }) {
-    const navigate = useNavigate()
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-    if (!selectedClass) return null
-
-    const isDataStructures = selectedClass.id === 'data-structures'
+function DesktopCheckout({ tutorial, disabled, buttonLabel, joining, onJoin }) {
+    const firstSlot = tutorial.scheduleSlots[0]
     const details = [
-        { icon: 'calendar', label: 'Schedule', value: isDataStructures ? 'Saturdays · 16:00 to 18:00' : `${selectedClass.date} Dec · ${selectedClass.time}` },
-        { icon: 'location', label: 'Room', value: selectedClass.venue },
-        { icon: 'seat', label: 'Seats left', value: isDataStructures ? '4 of 16' : selectedClass.seats },
-        { icon: 'cash', label: 'Novac fee', value: 'Shown on Novac before you pay' },
+        {
+            icon: 'calendar',
+            label: 'Weekly schedule',
+            value: firstSlot ? weekdays[firstSlot.dayOfWeek] : 'Not listed',
+        },
+        {
+            icon: 'clock',
+            label: 'Class times',
+            value: firstSlot ? `${firstSlot.startTime}–${firstSlot.endTime}` : 'Not listed',
+        },
+        {
+            icon: 'location',
+            label: 'Location',
+            value: firstSlot?.location || 'Not listed',
+        },
+        {
+            icon: 'seat',
+            label: 'Availability',
+            value: tutorial.remainingSeats === null
+                ? 'No seat limit'
+                : `${tutorial.remainingSeats} seats left`,
+        },
     ]
 
     return (
         <aside className="desktop-checkout-card">
-            <span>You pay</span>
-            <h2>{selectedClass.price}</h2>
-            <p>{isDataStructures ? 'For 4 sessions in December' : selectedClass.duration}</p>
+            <span>Tutorial price</span>
+            <h2>{formatNaira(tutorial.priceKobo) || 'Price unavailable'}</h2>
+            <p>{tutorial.billingPeriodDays} day access period</p>
             <div className="desktop-checkout-rows">
                 {details.map((detail) => (
                     <div key={detail.label} className="desktop-checkout-row">
@@ -30,15 +46,12 @@ function DesktopCheckout({ selectedClass, joined, background }) {
                     </div>
                 ))}
             </div>
-            <button
-                disabled={joined || background}
-                onClick={() => navigate(`/payment/handoff?id=${selectedClass.id}`)}
-            >
-                {joined ? 'Joined ✓' : 'Continue to Novac →'}
+            <button className="motion-button" disabled={disabled || joining} onClick={onJoin}>
+                {joining ? 'Starting checkout…' : buttonLabel}
             </button>
             <div className="desktop-checkout-security">
                 <img src="/brand/icons/lock.svg" alt="" />
-                <p>You’ll pay on Novac’s secure page. Your seat is confirmed only when Novac says the payment went through.</p>
+                <p>Enrolment becomes active only after the backend verifies payment.</p>
             </div>
         </aside>
     )

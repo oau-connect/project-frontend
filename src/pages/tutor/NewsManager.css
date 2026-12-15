@@ -7,7 +7,7 @@
 .oc-news-editor .tf-compose { display: flex; flex-direction: column; gap: 14px; }
 .oc-news-editor .tf-compose > header { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; }
 .oc-news-editor .tf-compose > header h2 { text-align: center; margin: 0; font-size: 18px; }
-.oc-news-editor .tf-compose > header > a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eeedf9; }
+.oc-news-editor .tf-compose > header > a.icon-button { background: #eeedf9; }
 .oc-news-editor .tf-author { align-items: center; }
 .oc-news-editor .tf-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
 .oc-news-editor .tf-post-title, .oc-news-editor .tf-post-body { border: 0; background: transparent; color: #12142a; margin-left: 52px; width: calc(100% - 52px); padding: 0; }

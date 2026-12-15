@@ -10,8 +10,128 @@
 .tu-payout {
     display: none;
 }
+.tu-dashboard-shell .tu-dashboard-tutorials {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials > .tu-between h2 {
+    margin: 0;
+    font-size: 19px;
+}
+.tu-dashboard-shell .tu-revenue-placeholder {
+    transform: none;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: linear-gradient(145deg, #6c70cf, #2a2e9e 58%, #1b1d54);
+}
+.tu-dashboard-shell .tu-revenue-placeholder h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+.tu-dashboard-shell .tu-revenue-placeholder p {
+    margin: 0;
+    max-width: 430px;
+    color: #e2e3fa;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.tu-revenue-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.tu-revenue-heading > span {
+    color: #e8e9fb;
+    font-size: 13px;
+}
+.tu-revenue-value {
+    display: block;
+    margin: 18px 0 4px;
+    color: white;
+    font-size: clamp(28px, 5vw, 44px);
+}
+.tu-bars--unavailable i {
+    height: 54%;
+    background: #ffffff24 !important;
+}
+.tu-bars--unavailable div:nth-child(odd) i {
+    height: 38%;
+}
+.tu-bars--unavailable div:nth-child(even) i {
+    height: 58%;
+}
+.tu-check-start {
+    text-decoration: none;
+}
+.tu-dashboard-shell .tu-metrics > article {
+    min-height: 94px;
+}
+.tu-dashboard-shell .tu-metrics > article small {
+    color: #6b6d85;
+    font-size: 11px;
+    line-height: 1.35;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials .tu-list-card {
+    display: grid;
+    padding: 0 16px;
+    border: 1px solid #e2e1ee;
+    border-radius: 14px;
+    background: white;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials .tu-dashboard-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e1ee;
+    color: var(--night);
+}
+.tu-dashboard-shell .tu-dashboard-tutorials .tu-dashboard-row:last-child {
+    border-bottom: 0;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials .tu-dashboard-row > div {
+    flex: 1;
+    min-width: 0;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials .tu-dashboard-row small {
+    display: block;
+    overflow: hidden;
+    color: #676982;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials .tu-course-chip {
+    flex-shrink: 0;
+    max-width: 110px;
+    overflow: hidden;
+    background: #eeedf9;
+    color: #2a2e9e;
+    padding: 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tu-dashboard-shell .tu-status--draft {
+    background: #eeeef1;
+    color: #494b66;
+}
+.tu-dashboard-shell .tu-status--closed {
+    background: #fce8e5;
+    color: #a42b20;
+}
 .tu-nav .tu-nav-scan .tu-mobile-label {
     display: none;
+}
+.tu-dashboard-shell .tu-dashboard-tutorials {
+    display: grid;
 }
 .tu-nav .tu-nav-scan {
     align-self: center;
@@ -153,6 +273,9 @@
     }
     .tu-dashboard-shell .tu-metrics strong {
         font-size: 25px;
+    }
+    .tu-dashboard-shell .tu-dashboard-tutorials {
+        display: grid;
     }
 }
 @media (min-width: 1000px) {

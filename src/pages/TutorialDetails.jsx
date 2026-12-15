@@ -1,229 +1,237 @@
-
-import { Link, useSearchParams, useNavigate } from 'react-router'
-import { tutors, classes } from '../data/tutorials'
-import { useState } from 'react'
-import { getBookings } from '../utils/bookings'
-import { useAuth } from '../context/useAuth'
-import './TutorialDetails.css'
+import { useCallback, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { ErrorState, TutorialDetailsSkeleton } from '../components/AsyncState'
 import BottomNav from '../components/BottomNav'
+import IconButton from '../components/IconButton'
+import { useAuth } from '../context/useAuth'
+import { useAsyncResource } from '../hooks/useAsyncResource'
+import { tutorialService } from '../services/tutorials.js'
+import { formatNaira } from '../utils/tutorialCalendar.js'
+import './TutorialDetails.css'
 import DesktopCheckout from './DesktopCheckout'
 
-// Draws an icon from the brand pack in the current text colour
-function BrandIcon({ name }) {
-    const style = { '--icon': `url(/brand/icons/${name}.svg)` }
-    return <span className="brand-icon" style={style} aria-hidden="true" />
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+function initials(name) {
+    return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?'
 }
 
-function TutorialDetails({ checkoutId, background = false }) {
-    const [searchParams] = useSearchParams()
+function enrolmentLabel(tutorial) {
+    if (tutorial.enrolmentStatus === 'active') return 'Enrolled'
+    if (tutorial.enrolmentStatus === 'pending') return 'Payment pending'
+    if (tutorial.enrolmentStatus === 'expired') return 'Renewal needed'
+    if (tutorial.enrolmentStatus === 'refunded') return 'Refunded'
+    if (tutorial.enrolmentStatus === 'cancelled') return 'Cancelled'
+    if (tutorial.remainingSeats === 0) return 'Full'
+    return 'Available'
+}
 
+function TutorialDetails({ checkoutId }) {
+    const [searchParams] = useSearchParams()
     const selectedId = checkoutId || searchParams.get('id')
-    const selectedType = searchParams.get('type')
-    const isClass = Boolean(checkoutId) || selectedType === 'class'
     const navigate = useNavigate()
     const { user } = useAuth()
+    const [joining, setJoining] = useState(false)
+    const [joinError, setJoinError] = useState('')
+    const loadTutorial = useCallback(
+        (signal) => tutorialService.getDetails(selectedId, { signal }),
+        [selectedId],
+    )
+    const resource = useAsyncResource(loadTutorial)
 
-    // Find the selected class directly, or find a class belonging
-    // to the selected tutor.
-    const selectedClass = isClass
-        ? classes.find((item) => item.id === selectedId)
-        : classes.find((item) => item.tutorId === selectedId)
+    async function joinTutorial() {
+        if (!resource.data || joining) return
+        setJoining(true)
+        setJoinError('')
+        try {
+            const checkout = await tutorialService.startEnrolment(resource.data.id)
+            window.location.assign(checkout.checkoutUrl)
+        } catch (error) {
+            setJoinError(error?.message || 'We could not start enrolment. Please try again.')
+            if (['FULL_CAPACITY', 'ALREADY_ACTIVE', 'TUTORIAL_NOT_FOUND'].includes(error?.code)) {
+                resource.retry()
+            }
+        } finally {
+            setJoining(false)
+        }
+    }
 
-    // Find the tutor connected to that class.
-    const selectedTutor = tutors.find(
-        (tutor) => tutor.id === (selectedClass?.tutorId || selectedId)
-    ) || tutors.find((tutor) => tutor.id === 'dayo')
+    if (resource.status === 'loading') {
+        return <TutorialDetailsSkeleton />
+    }
 
-    const displayTitle = isClass
-        ? selectedClass?.title
-        : selectedTutor.name
+    if (resource.status === 'error') {
+        return (
+            <>
+                <ErrorState
+                    title="Tutorial details are unavailable"
+                    message={resource.error?.message}
+                    onRetry={resource.retry}
+                />
+                <BottomNav />
+            </>
+        )
+    }
 
-    const displayCourse = selectedClass?.course || selectedTutor.course
-
-    const displayPrice = selectedClass?.price || selectedTutor.price
-
-    // Check whether this class has already been booked.
-    const joined =
-        selectedClass
-            ? getBookings(user?.id).some(
-                (booking) => booking.id === selectedClass.id
-            )
-            : false
-
-    const [saved, setSaved] = useState(false)
-
-    function handleJoin() {
-    if (!selectedClass || joined) return
-
-    navigate(`/payment?id=${selectedClass.id}`)
-}
+    const tutorial = resource.data
+    const tutor = tutorial.tutor
+    const tutorName = tutor?.tutorProfile?.displayName || tutor?.fullName || 'Tutor'
+    const active = tutorial.enrolmentStatus === 'active'
+    const unavailableEnrolment = ['cancelled', 'refunded'].includes(tutorial.enrolmentStatus)
+    const full = tutorial.remainingSeats === 0
+    const isStudent = user?.role === 'student'
+    const buttonLabel = active
+        ? 'Enrolled'
+        : tutorial.enrolmentStatus === 'pending'
+            ? 'Continue to payment'
+            : tutorial.enrolmentStatus === 'expired'
+                ? 'Renew enrolment'
+                : unavailableEnrolment
+                    ? 'Unavailable'
+                    : full
+                        ? 'Full'
+                        : isStudent
+                            ? 'Join tutorial'
+                            : 'Student enrolment only'
+    const disabled = !isStudent || active || unavailableEnrolment || full
 
     return (
-        <div className="details-page">
+        <div className="details-page motion-page">
             <div className="desktop-detail-nav"><BottomNav /></div>
             <header className="desktop-page-bar">Tutorial</header>
             <div className="desktop-breadcrumb">
-                <Link to="/tutorials">‹ Tutorials</Link> / {displayCourse}
+                <Link to="/tutorials">‹ Tutorials</Link> / {tutorial.courseCode || 'Tutorial'}
             </div>
             <div className="desktop-detail-grid">
-            <div className="desktop-detail-main">
-            <section className="detail-hero">
-                <div className="hero-controls">
-                    <button
-                        className="circle-button"
-                        onClick={() => navigate(-1)}
-                    >
-                        <BrandIcon name="chevron-left" />
-                    </button>
+                <div className="desktop-detail-main">
+                    <section className="detail-hero">
+                        <div className="hero-controls">
+                            <IconButton className="circle-button" label="Go back" onClick={() => navigate(-1)}>
+                                <span aria-hidden="true">‹</span>
+                            </IconButton>
+                            <div>
+                                <IconButton
+                                    className="circle-button"
+                                    label="Share tutorial"
+                                    onClick={() => {
+                                        if (navigator.share) {
+                                            void navigator.share({
+                                                title: tutorial.title,
+                                                text: `View ${tutorial.title} on OAU Connect.`,
+                                                url: window.location.href,
+                                            })
+                                        } else {
+                                            void navigator.clipboard.writeText(window.location.href)
+                                        }
+                                    }}
+                                    aria-label="Share tutorial"
+                                >
+                                    <span aria-hidden="true">↗</span>
+                                </IconButton>
+                            </div>
+                        </div>
+                        <img
+                            className="detail-hero-image"
+                            src="/brand/photos/tutor-whiteboard.jpg"
+                            alt=""
+                        />
+                    </section>
 
-                    <div>
-                        <button
-                            className="circle-button"
-                            onClick={() => {
-                                if (navigator.share) {
-                                    navigator.share({
-                                        title: displayTitle,
-                                        text: `Check out this ${displayCourse} tutorial on OAU Connect.`,
-                                        url: window.location.href,
-                                    })
-                                } else {
-                                    navigator.clipboard.writeText(
-                                        window.location.href
-                                    ).then(() => alert('Link copied!'))
-                                }
-                            }}
-                            aria-label="Share tutorial"
-                        >
-                            <BrandIcon name="share" />
-                        </button>
+                    <main className="details-content">
+                        <span className="course-tag">{tutorial.courseCode || 'Published tutorial'}</span>
+                        <h1>{tutorial.title}</h1>
 
-                        <button
-                            className="circle-button"
-                            onClick={() => setSaved(!saved)}
-                            aria-label="Save tutorial"
-                        >
-                            {saved ? '♥' : <BrandIcon name="heart" />}
-                        </button>
-                    </div>
+                        <section className="tutor-profile">
+                            <span className="detail-avatar-placeholder" aria-hidden="true">{initials(tutorName)}</span>
+                            <div>
+                                <h2>{tutorName}</h2>
+                                <p>{tutor?.tutorProfile?.isVerified ? 'Verified tutor' : 'Tutor'}</p>
+                            </div>
+                            {tutor?.id && (
+                                <Link to={`/tutor/profile?id=${encodeURIComponent(tutor.id)}`} className="profile-link">
+                                    Profile
+                                </Link>
+                            )}
+                        </section>
+
+                        <section className="detail-stats">
+                            <article>
+                                <span className="detail-stat-label">Weekly schedule</span>
+                                <h3>{tutorial.scheduleSlots.length || 'Not listed'}</h3>
+                                <p>{tutorial.scheduleSlots.length === 1 ? 'class time' : 'class times'}</p>
+                            </article>
+                            <article>
+                                <span className="detail-stat-label">Availability</span>
+                                <h3>{tutorial.remainingSeats === null ? 'No limit' : tutorial.remainingSeats}</h3>
+                                <p>{tutorial.remainingSeats === null ? 'seat limit listed' : 'seats remaining'}</p>
+                            </article>
+                            <article className="desktop-only-detail">
+                                <span className="detail-stat-label">Enrolled</span>
+                                <h3>{tutorial.enrolledCount}</h3>
+                                <p>active enrolments</p>
+                            </article>
+                            <article>
+                                <span className="detail-stat-label">Status</span>
+                                <h3>{enrolmentLabel(tutorial)}</h3>
+                                <p>{tutorial.billingPeriodDays} day access period</p>
+                            </article>
+                        </section>
+
+                        <section className="joined-info">
+                            <p><strong>{tutorial.enrolledCount}</strong> active enrolments</p>
+                        </section>
+
+                        <section className="coverage-section">
+                            <h2>About this tutorial</h2>
+                            <p>{tutorial.description}</p>
+                        </section>
+
+                        <section className="tutorial-schedule-detail">
+                            <h2>Weekly schedule</h2>
+                            {tutorial.scheduleSlots.length ? (
+                                <ul>
+                                    {tutorial.scheduleSlots.map((slot) => (
+                                        <li key={slot.id}>
+                                            <strong>{weekdays[slot.dayOfWeek]}</strong>
+                                            <span>{slot.startTime}–{slot.endTime}</span>
+                                            <span>{slot.location}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p>The tutor has not listed a schedule.</p>
+                            )}
+                        </section>
+                    </main>
                 </div>
 
-                <img
-                    className="detail-hero-image"
-                    src="/brand/photos/tutor-whiteboard.jpg"
-                    alt="University students in a learning environment"
-                />
-            </section>
-
-            <main className="details-content">
-                <span className="course-tag">
-                    {displayCourse} · For your course
-                </span>
-
-                <h1>{selectedClass?.longTitle || displayTitle}</h1>
-
-                <section className="tutor-profile">
-                    <img
-                        className="detail-avatar"
-                        src={selectedTutor.image}
-                        alt={selectedTutor.name}
+                <div className="desktop-checkout-slot">
+                    <DesktopCheckout
+                        tutorial={tutorial}
+                        disabled={disabled}
+                        buttonLabel={buttonLabel}
+                        joining={joining}
+                        onJoin={joinTutorial}
                     />
-
-                    <div>
-                        <h2>{selectedTutor.name}</h2>
-                        <p>{selectedTutor.level || selectedTutor.course} · tutor</p>
-                    </div>
-
-                    <Link
-                        to={`/tutor/profile?id=${selectedTutor.id}`}
-                        className="profile-link"
-                    >
-                        Profile
-                    </Link>
-                </section>
-
-                <section className="detail-stats">
-                    <article>
-                        <BrandIcon name="calendar" />
-                        <h3>{selectedClass?.sessions || selectedClass?.duration || '4 sessions'}</h3>
-                        <p>{selectedClass?.sessionDays || `${selectedClass?.date || 13} Dec`}</p>
-                    </article>
-
-                    <article>
-                        <BrandIcon name="clock" />
-                        <h3>{selectedClass?.timeRange || selectedClass?.time || '4–6 PM'}</h3>
-                        <p>
-                            <span className="mobile-only-detail">{selectedClass?.venue || 'ETF 2'}</span>
-                            <span className="desktop-only-detail">{selectedClass?.duration || '2 hrs'} each</span>
-                        </p>
-                    </article>
-
-                    {/* Only the desktop design has a separate room card */}
-                    <article className="desktop-only-detail">
-                        <BrandIcon name="location" />
-                        <h3>{selectedClass?.venue || 'ETF 2'}</h3>
-                        <p>{selectedClass?.faculty || 'Room'}</p>
-                    </article>
-
-                    <article>
-                        <BrandIcon name="seat" />
-                        <h3>{selectedClass?.seats || '4 left'}</h3>
-                        <p>{selectedClass?.totalSeats ? `of ${selectedClass.totalSeats} seats` : 'Available seats'}</p>
-                    </article>
-                </section>
-
-                <div className="joined-info">
-                    <div className="joined-avatars">
-                        <span>A</span>
-                        <span>M</span>
-                        <span>F</span>
-                        <span>S</span>
-                    </div>
-
-                    <p>
-                        <strong>{joined ? 13 : 12} joined</strong>
-                        {' '}· starts Sat 13 Dec
-                    </p>
+                    {joinError && <p className="join-error" role="alert">{joinError}</p>}
                 </div>
-
-                <section className="coverage-section">
-                    <h2>What you'll cover</h2>
-
-                    <ul>
-                        <li>Linked lists, stacks and queues</li>
-                        <li>Trees and how to traverse them</li>
-                        <li className="desktop-only-detail">Sorting, searching and Big-O</li>
-                        <li>Past questions that keep coming back</li>
-                    </ul>
-                </section>
-            </main>
-            </div>
-            <div className="desktop-checkout-slot">
-                <DesktopCheckout selectedClass={selectedClass} joined={joined} background={background} />
-            </div>
             </div>
 
             <footer className="join-footer">
                 <div>
-                    <h2>{displayPrice}</h2>
-                    <p>
-                        {selectedClass && !selectedClass.sessions
-                            ? `${selectedClass.duration} session`
-                            : 'for 4 sessions'}
-                        {' '}· Novac fee at checkout
-                    </p>
+                    <h2>{formatNaira(tutorial.priceKobo) || 'Price unavailable'}</h2>
+                    <p>{tutorial.billingPeriodDays} day access · {enrolmentLabel(tutorial)}</p>
                 </div>
-
                 <button
-                    onClick={handleJoin}
-                    disabled={!selectedClass || joined}
+                    className="motion-button"
+                    type="button"
+                    onClick={joinTutorial}
+                    disabled={disabled || joining}
                 >
-                    {!selectedClass
-                        ? 'Unavailable'
-                        : joined
-                            ? 'Joined ✓'
-                            : 'Join'}
+                    {joining ? 'Starting…' : buttonLabel}
                 </button>
             </footer>
+            {joinError && <p className="join-error join-error-mobile" role="alert">{joinError}</p>}
         </div>
     )
 }

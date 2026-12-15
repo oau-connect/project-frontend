@@ -63,6 +63,11 @@
   font-size: 19px;
 }
 
+.week-date small {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
 .week-date.selected {
   background: var(--color-primary);
   color: white;
@@ -70,6 +75,27 @@
 
 .week-date.selected span {
   color: #d9d9ff;
+}
+
+.week-date.selected small {
+  color: #d9d9ff;
+}
+
+.week-day-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.week-day-heading h2 {
+  font-size: 18px;
+}
+
+.week-day-heading span {
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 .week-schedule {

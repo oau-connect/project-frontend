@@ -1,0 +1,178 @@
+.tutorial-form-page {
+    display: grid;
+    gap: 20px;
+    color: #12142a;
+}
+
+.tutorial-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.tutorial-form-back {
+    flex-shrink: 0;
+    background: #eeedf9;
+}
+
+.tutorial-form-heading h1 {
+    margin: 0 0 4px;
+    font-size: clamp(24px, 4vw, 32px);
+}
+
+.tutorial-form-heading p {
+    margin: 0;
+    color: #65677e;
+}
+
+.tutorial-form {
+    display: grid;
+    gap: 18px;
+    max-width: 900px;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid #e2e1ee;
+    border-radius: 20px;
+    background: white;
+}
+
+.tutorial-form label {
+    display: grid;
+    gap: 7px;
+    color: #41435d;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.tutorial-form input,
+.tutorial-form textarea,
+.tutorial-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 12px;
+    border: 1px solid #dcdbe8;
+    border-radius: 11px;
+    background: #fff;
+    color: #12142a;
+    font: inherit;
+}
+
+.tutorial-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.tutorial-form input:focus-visible,
+.tutorial-form textarea:focus-visible,
+.tutorial-form select:focus-visible,
+.tutorial-form-remove:focus-visible {
+    outline: 3px solid #777be0;
+    outline-offset: 2px;
+}
+
+.tutorial-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tutorial-form-schedules {
+    display: grid;
+    gap: 12px;
+}
+
+.tutorial-form-schedules__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tutorial-form-schedules__heading h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.tutorial-form-schedules__heading p,
+.tutorial-form-no-schedule {
+    margin: 0;
+    color: #65677e;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tutorial-form-slot {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e2e1ee;
+    border-radius: 14px;
+}
+
+.tutorial-form-slot legend {
+    padding: 0 6px;
+    color: #2a2e9e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tutorial-form-remove {
+    justify-self: start;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: #a42b20;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.tutorial-form-error {
+    margin: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #fff3f0;
+    color: #a42b20;
+}
+
+.tutorial-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 6px;
+}
+
+@media (max-width: 700px) {
+    .tutorial-form {
+        border-radius: 16px;
+    }
+
+    .tutorial-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tutorial-form-slot {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tutorial-form-slot label:last-of-type {
+        grid-column: 1 / -1;
+    }
+
+    .tutorial-form-schedules__heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .tutorial-form-actions {
+        position: sticky;
+        bottom: 0;
+        padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+        background: white;
+    }
+
+    .tutorial-form-actions .tm-button {
+        flex: 1;
+    }
+}

@@ -14,14 +14,9 @@
 }
 
 .live-topbar button {
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
     background: #20215b;
     color: white;
     font-size: 26px;
-    cursor: pointer;
 }
 
 .live-topbar strong {

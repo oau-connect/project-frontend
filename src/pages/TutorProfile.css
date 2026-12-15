@@ -11,6 +11,11 @@
   margin-bottom: 35px;
 }
 
+.profile-page-header .circle-button {
+  background: #eeedf9;
+  color: #2a2e9e;
+}
+
 .profile-page-header h2 {
   font-size: 20px;
 }
@@ -20,12 +25,17 @@
   padding: 20px 0 35px;
 }
 
-.profile-hero img {
+.tutor-profile-avatar {
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  object-fit: cover;
+  display: grid;
+  place-items: center;
   margin: 0 auto 20px;
+  background: #dcdef4;
+  color: #2a2e9e;
+  font-size: 34px;
+  font-weight: 800;
 }
 
 .profile-hero h1 {
@@ -111,6 +121,17 @@
 
 .profile-classes article strong {
   color: var(--color-primary);
+}
+
+.profile-classes article a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-tutorial-list {
+  display: grid;
+  gap: 12px;
 }
 
 @media (min-width: 768px) {

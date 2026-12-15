@@ -1,30 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
+import { EmptyState, InlineErrorState, TutorialCardsSkeleton } from '../../components/AsyncState'
+import IconButton from '../../components/IconButton'
+import { useAsyncResource } from '../../hooks/useAsyncResource'
 import { useAuth } from '../../context/useAuth'
+import { tutorialService } from '../../services/tutorials.js'
+import { formatNaira } from '../../utils/tutorialCalendar.js'
 import './TutorPages.css'
 import './TutorFinish.css'
-import { CheckIn, NewsManager, Account, TutorialList } from './TutorFinish'
 import './TutorDashboard.css'
-import Participants from './Participants'
-import CreateTutorial from './CreateTutorial'
-import { initialCheckins } from './participantData'
-import { readLocal, writeLocal } from './tutorStorage'
-
-const initialTutorials = [
-    { id: 'data-structures', course: 'CSC 201', title: 'Data Structures, exam revision', schedule: 'Sat 4–6 PM', room: 'ETF 2', sessions: '4 in December', price: '5000', seats: '16', status: 'Published' },
-    { id: 'databases', course: 'CSC 205', title: 'Intro to Databases', schedule: 'Wed 17:00', room: 'ETF 2', price: '4000', seats: '20', status: 'Published' },
-    { id: 'january', course: 'CSC 201', title: 'January revision', status: 'Draft' },
-]
-
-function useStored(key, fallback) {
-    const { user } = useAuth()
-    const [value, setValue] = useState(() => readLocal(key, fallback, user?.id))
-    function save(next) {
-        writeLocal(key, next, user?.id)
-        setValue(next)
-    }
-    return [value, save]
-}
+import { Account, NewsManager } from './TutorFinish'
+import TutorialForm from './TutorialForm'
+import TutorialManagement from './TutorialManagement'
 
 function Icon({ name }) {
     return <img className="tu-icon" src={`/brand/icons/${name}.svg`} alt="" />
@@ -34,8 +21,7 @@ function Layout({ title, children, back = false, dashboard = false }) {
     const [search, setSearch] = useState('')
     const navigate = useNavigate()
     const { user } = useAuth()
-    const tutorName = user?.name || 'Tutor'
-    const tutorInitial = tutorName.charAt(0) || 'T'
+    const tutorName = user?.firstName || user?.name?.split(/\s+/)[0] || 'Tutor'
     const links = [
         ['Home', 'home', '/tutor/dashboard'],
         ['Tutorials', 'tutorials', '/tutor/tutorials'],
@@ -43,42 +29,63 @@ function Layout({ title, children, back = false, dashboard = false }) {
         ['News', 'news', '/tutor/news'],
         ['Me', 'profile', '/tutor/account'],
     ]
+
     return (
         <div className={`tu-shell ${dashboard ? 'tu-dashboard-shell' : ''}`}>
             <nav className="tu-nav">
                 <img className="tu-logo" src="/brand/logo/oau-connect-lockup.svg" alt="OAU Connect" />
                 <small className="tu-nav-caption">Teach</small>
                 {links.map(([label, icon, path]) => (
-                    <NavLink key={path} to={path} aria-label={label} className={({ isActive }) => `${isActive || (icon === 'scan' && location.pathname === '/tutor/participants') ? 'active' : ''} ${icon === 'scan' ? 'tu-nav-scan' : ''} ${icon === 'profile' ? 'tu-nav-account' : ''}`}>
+                    <NavLink
+                        key={path}
+                        to={path}
+                        aria-label={label}
+                        className={({ isActive }) =>
+                            `${isActive || (icon === 'scan' && location.pathname === '/tutor/participants') ? 'active' : ''} ${icon === 'scan' ? 'tu-nav-scan' : ''} ${icon === 'profile' ? 'tu-nav-account' : ''}`
+                        }
+                    >
                         <Icon name={icon} />
                         <span className="tu-mobile-label">{label}</span>
                         <span className="tu-desktop-label">{label === 'Home' ? 'Dashboard' : label === 'Tutorials' ? 'My tutorials' : label}</span>
                     </NavLink>
                 ))}
-                <div className="tu-nav-classes">
-                    <small>Your classes</small>
-                    <Link to="/tutor/tutorials">CSC 201 · Sat</Link>
-                    <Link to="/tutor/tutorials">CSC 205 · Wed</Link>
-                </div>
                 <Link className="tu-nav-profile" to="/tutor/account">
-                    <span className="tu-avatar">{tutorInitial}</span>
+                    <span className="tu-avatar">{tutorName[0]?.toUpperCase() || 'T'}</span>
                     <div><strong>{tutorName}</strong><small>Tutor</small></div>
                     <Icon name="settings" />
                 </Link>
             </nav>
             <main className="tu-main">
                 <header className="tu-header">
-                    {back && <button aria-label="Back" onClick={() => navigate(-1)}><Icon name="chevron-left" /></button>}
+                    {back && (
+                        <IconButton
+                            label="Go back"
+                            className="tu-header-back"
+                            onClick={() => navigate(-1)}
+                        >
+                            <Icon name="chevron-left" />
+                        </IconButton>
+                    )}
                     <strong>{title}</strong>
                     <span className="tu-header-role">Tutor</span>
-                    <form className="tu-header-search" onSubmit={(event) => {
-                        event.preventDefault()
-                        navigate(`/tutor/tutorials?search=${encodeURIComponent(search)}`)
-                    }}>
+                    <form
+                        className="tu-header-search"
+                        onSubmit={(event) => {
+                            event.preventDefault()
+                            navigate(`/tutor/tutorials?search=${encodeURIComponent(search)}`)
+                        }}
+                    >
                         <Icon name="search" />
-                        <input aria-label="Search tutorials" placeholder="Search tutorials, courses, tutors" value={search} onChange={(event) => setSearch(event.target.value)} />
+                        <input
+                            aria-label="Search tutorials"
+                            placeholder="Search my tutorials"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
                     </form>
-                    <Link className="tu-header-bell" to="/tutor/news" aria-label="News and updates"><Icon name="bell" /></Link>
+                    <Link className="tu-header-bell" to="/tutor/news" aria-label="News and updates">
+                        <Icon name="bell" />
+                    </Link>
                 </header>
                 {children}
             </main>
@@ -86,177 +93,213 @@ function Layout({ title, children, back = false, dashboard = false }) {
     )
 }
 
-// Sample dashboard data, pending the backend payment API.
-const waitingStudents = [
-    { name: 'Kemi E.', status: 'Pending on Novac · 12 min' },
-    { name: 'Ibrahim A.', status: 'Payment didn’t go through' },
-]
-
-const chartMonths = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const chartHeights = [28, 40, 36, 52, 66, 100]
+function DashboardMetric({ value, label, note }) {
+    return (
+        <article>
+            <strong>{value}</strong>
+            <span>{label}</span>
+            <small>{note}</small>
+        </article>
+    )
+}
 
 export function TutorDashboard() {
     const { user } = useAuth()
-    const [period, setPeriod] = useState('Month')
-    const [tutorials] = useStored('oc-tutor-tutorials', initialTutorials)
-    const [posts] = useStored('oc-tutor-posts', [])
-    const [checked] = useStored('oc-tutor-checkins', initialCheckins)
-    const [reminded, setReminded] = useState([])
-    const metrics = [
-        { value: '14/16', label: 'Students paid', icon: 'seat', path: 'participants' },
-        { value: waitingStudents.length, label: 'Waiting to pay', icon: 'clock', path: 'participants' },
-        { value: tutorials.filter(item => item.status === 'Published').length, label: 'Live tutorials', icon: 'tutorials', path: 'tutorials' },
-        { value: posts.length, label: 'News posts', icon: 'news', path: 'news' },
-    ]
+    const [revenuePeriod, setRevenuePeriod] = useState('Month')
+    const loadTutorials = useCallback((signal) => tutorialService.listMine({ signal }), [])
+    const resource = useAsyncResource(loadTutorials)
+    const tutorials = resource.data || []
+    const liveCount = tutorials.filter((tutorial) => tutorial.status === 'published').length
+    const displayName = user?.firstName || user?.name?.split(/\s+/)[0] || 'Tutor'
 
     return (
         <Layout title="Dashboard" dashboard>
             <section className="tu-hero">
                 <div className="tu-hero-top">
                     <span>Tutor</span>
-                    <Link to="/tutor/account" aria-label="Tutor profile" className="tu-avatar">{user?.firstName?.[0] || 'T'}</Link>
-                </div>
-                <small>Today · CSC 201 at 16:00 · ETF 2</small>
-                <h1>Hi, {user?.firstName || 'Tutor'}</h1>
-                <p className="tu-hero-summary">14 of 16 students have paid. Doors open at 15:45.</p>
-                <div className="tu-desktop-actions">
-                    <Link className="tu-action" to="/tutor/scanner">
-                        <Icon name="scan" /> Start check-in
+                    <Link to="/tutor/account" aria-label="Tutor profile" className="tu-avatar">
+                        {displayName[0]?.toUpperCase() || 'T'}
                     </Link>
+                </div>
+                <h1>Hi, {displayName}</h1>
+                <p className="tu-hero-summary">Manage your tutorials and check-in availability.</p>
+                <div className="tu-desktop-actions">
                     <Link className="tu-new-button" to="/tutor/create">
                         <Icon name="plus" /> New tutorial
+                    </Link>
+                    <Link className="tu-action" to="/tutor/tutorials">
+                        <Icon name="tutorials" /> My tutorials
                     </Link>
                 </div>
             </section>
 
             <div className="tu-dashboard-grid">
-                <section className="tu-earnings">
-                    <div className="tu-between">
-                        <span>Collected · Dec</span>
-                        <div className="tu-tabs">
-                            {['Week', 'Month', 'Term'].map(item => (
-                                <button key={item} className={period === item ? 'active' : ''} onClick={() => setPeriod(item)}>{item}</button>
+                <section className="tu-earnings tu-revenue-placeholder">
+                    <div className="tu-revenue-heading">
+                        <span>Revenue</span>
+                        <div className="tu-tabs" aria-label="Revenue period">
+                            {['Week', 'Month', 'Term'].map((period) => (
+                                <button
+                                    type="button"
+                                    key={period}
+                                    className={revenuePeriod === period ? 'active' : ''}
+                                    aria-pressed={revenuePeriod === period}
+                                    onClick={() => setRevenuePeriod(period)}
+                                >
+                                    {period}
+                                </button>
                             ))}
                         </div>
                     </div>
-                    <div className="tu-amount">
-                        <h2>{period === 'Week' ? '₦10,000' : '₦70,000'}</h2>
-                        <strong>⌃ ₦10,000 this week</strong>
-                    </div>
-                    <div className="tu-bars">
-                        {chartMonths.map((month, index) => (
-                            <div key={month}>
-                                <i style={{ height: `${chartHeights[index]}%` }} />
-                                <small>{month}</small>
-                            </div>
+                    <strong className="tu-revenue-value">Unavailable</strong>
+                    <div className="tu-bars tu-bars--unavailable" aria-label="Revenue chart unavailable">
+                        {[1, 2, 3, 4, 5, 6].map((month) => (
+                            <div key={month}><i /><small aria-hidden="true">—</small></div>
                         ))}
                     </div>
-                    <small className="tu-payout">Demo payout · Novac to GTBank ···· 4021 every Monday</small>
+                    <p>Revenue appears here after verified payment analytics are available.</p>
                 </section>
 
-                <Link className="tu-check-start" to="/tutor/scanner">
-                    <span className="tu-scan-tile"><Icon name="scan" /></span>
-                    <div>
-                        <strong>Start check-in</strong>
-                        <small>{checked.length} of 16 in · doors open 15:45</small>
-                    </div>
-                    <Icon name="chevron-right" />
-                </Link>
-
-                <div className="tu-metrics">
-                    {metrics.map(metric => (
-                        <Link key={metric.label} to={`/tutor/${metric.path}`}>
-                            <strong>{metric.value}</strong>
-                            <Icon name={metric.icon} />
-                            <span>{metric.label}</span>
-                        </Link>
-                    ))}
-                </div>
+                <section className="tu-metrics" aria-label="Tutor analytics">
+                    <DashboardMetric value="—" label="Active students" note="Unavailable" />
+                    <DashboardMetric value="—" label="Attendance rate" note="Unavailable" />
+                    <DashboardMetric
+                        value={resource.status === 'loading' ? '…' : resource.status === 'error' ? '—' : liveCount}
+                        label="Live tutorials"
+                        note={resource.status === 'error' ? 'Could not load tutorial data' : 'Published tutorials'}
+                    />
+                    <DashboardMetric value="—" label="Published posts" note="Unavailable" />
+                </section>
             </div>
 
-            <div className="tu-dashboard-lists">
-                <section>
-                    <div className="tu-between">
-                        <h3>Your tutorials</h3>
-                        <Link to="/tutor/create">New tutorial</Link>
-                    </div>
+            <Link className="tu-check-start" to="/tutor/scanner">
+                <span className="tu-scan-tile"><Icon name="scan" /></span>
+                <div>
+                    <strong>Start check-in</strong>
+                    <small>Scanner available after attendance integration</small>
+                </div>
+                <span aria-hidden="true">›</span>
+            </Link>
+
+            {resource.status === 'error' && (
+                <InlineErrorState message={resource.error?.message} onRetry={resource.retry} />
+            )}
+
+            <section className="tu-dashboard-lists tu-dashboard-tutorials">
+                <div className="tu-between">
+                    <h2>Your tutorials</h2>
+                    <Link to="/tutor/tutorials">Manage all</Link>
+                </div>
+                {resource.status === 'loading' ? (
+                    <TutorialCardsSkeleton count={3} />
+                ) : tutorials.length ? (
                     <div className="tu-list-card">
-                        {tutorials.map(item => (
-                            <Link className="tu-dashboard-row" key={item.id} to="/tutor/tutorials">
-                                <span className="tu-course-chip">{item.course?.split(' ').pop()}</span>
+                        {tutorials.slice(0, 5).map((tutorial) => (
+                            <Link
+                                className="tu-dashboard-row"
+                                key={tutorial.id}
+                                to="/tutor/tutorials"
+                            >
+                                <span className="tu-course-chip">{tutorial.courseCode || 'Tutorial'}</span>
                                 <div>
-                                    <strong>{item.title}</strong>
-                                    <small>{item.schedule || 'Not scheduled yet'}{item.price && ` · ${item.seats} seats · ₦${Number(item.price).toLocaleString()}`}</small>
+                                    <strong>{tutorial.title}</strong>
+                                    <small>
+                                        {tutorial.scheduleSlots.length
+                                            ? tutorial.scheduleSlots.map((slot) => `${slot.startTime} · ${slot.location}`).join(' / ')
+                                            : 'No schedule listed'}
+                                        {' · '}{formatNaira(tutorial.priceKobo) || 'Price unavailable'}
+                                    </small>
                                 </div>
-                                <span className={`tu-status ${item.status === 'Draft' ? 'tu-draft' : ''}`}>{item.status}</span>
+                                <span className={`tu-status tu-status--${tutorial.status}`}>
+                                    {tutorial.status}
+                                </span>
                             </Link>
                         ))}
                     </div>
-                </section>
-                <section>
-                    <div className="tu-between">
-                        <h3>Waiting to pay</h3>
-                        <small>CSC 201 · Sat</small>
-                    </div>
-                    <div className="tu-list-card">
-                        {waitingStudents.map(student => (
-                            <article className="tu-dashboard-row" key={student.name}>
-                                <span className="tu-avatar">{student.name[0]}</span>
-                                <div>
-                                    <strong>{student.name}</strong>
-                                    <small>{student.status}</small>
-                                </div>
-                                <button className="tu-remind" disabled={reminded.includes(student.name)} onClick={() => setReminded([...reminded, student.name])}>
-                                    {reminded.includes(student.name) ? 'Demo saved' : 'Remind'}
-                                </button>
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            </div>
+                ) : resource.status === 'success' ? (
+                    <EmptyState
+                        title="No tutorials yet"
+                        message="Create a draft to start setting up a tutorial."
+                        action={<Link className="tm-button tm-button--primary" to="/tutor/create">New tutorial</Link>}
+                    />
+                ) : null}
+            </section>
         </Layout>
     )
 }
 
 export function TutorTutorials() {
-    const [tutorials, save] = useStored('oc-tutor-tutorials', initialTutorials)
     return (
         <Layout title="My tutorials" back>
-            <TutorialList tutorials={tutorials} save={save} />
+            <TutorialManagement />
         </Layout>
     )
 }
 
 export function TutorCreate() {
-    const [tutorials, save] = useStored('oc-tutor-tutorials', initialTutorials)
-
     return (
-        <Layout title="New tutorial">
-            <CreateTutorial tutorials={tutorials} saveTutorials={save} />
+        <Layout title="Tutorial setup" back>
+            <TutorialForm />
+        </Layout>
+    )
+}
+
+function UpcomingTutorFeature({ title, message }) {
+    return (
+        <Layout title={title}>
+            <section className="tu-upcoming-feature">
+                <EmptyState title={`${title} is not connected yet`} message={message} />
+            </section>
         </Layout>
     )
 }
 
 export function TutorParticipants() {
-    const [tutorials] = useStored('oc-tutor-tutorials', initialTutorials)
-
     return (
-        <Layout title="Participants">
-            <Participants tutorials={tutorials} />
-        </Layout>
+        <UpcomingTutorFeature
+            title="Participant management"
+            message="A tutor-owned participant listing and management API is required before this page can show or change student records."
+        />
     )
 }
 
 export function TutorScanner() {
-    return <Layout title="Check in"><CheckIn mode="scanner" /></Layout>
+    return (
+        <Layout title="Check-in">
+            <section className="tu-scanner-placeholder" aria-label="Check-in scanner preview">
+                <div className="tu-scanner-camera">
+                    <div className="tu-scanner-camera-top">
+                        <IconButton label="Go back" size="sm" onClick={() => globalThis.history?.back()}>
+                            <Icon name="chevron-left" />
+                        </IconButton>
+                        <span>Check-in</span>
+                        <IconButton label="Scanner options unavailable" size="sm" disabled>
+                            <Icon name="settings" />
+                        </IconButton>
+                    </div>
+                    <img src="/brand/photos/students-duo.jpg" alt="" />
+                    <div className="tu-scanner-frame" aria-hidden="true">
+                        <i /><i /><i /><i />
+                    </div>
+                </div>
+                <div className="tu-scanner-panel">
+                    <span className="tu-scanner-status">Attendance integration pending</span>
+                    <h1>Point at a student's pass</h1>
+                    <p>The pass scanner will be available when attendance integration is ready. No check-ins are recorded here.</p>
+                    <button className="tu-action" type="button" disabled>Scanner unavailable</button>
+                    <button className="tu-manual-link" type="button" disabled>Check in by name or matric number — unavailable</button>
+                </div>
+            </section>
+        </Layout>
+    )
 }
 
 export function TutorManual() {
-    return <Layout title="Check in by name"><CheckIn mode="manual" /></Layout>
+    return <TutorScanner />
 }
 
 export function TutorResult() {
-    return <Layout title="Check in"><CheckIn mode="result" /></Layout>
+    return <TutorScanner />
 }
 
 export function TutorNews() {

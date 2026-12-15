@@ -125,6 +125,14 @@
     font-weight: 600;
     font-size: 14px;
 }
+.oc-home-next-link {
+    display: inline-flex;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: #faf8f3;
+    color: #2a2e9e;
+    font-weight: 700;
+}
 .oc-welcome-toast {
     position: fixed;
     top: 16px;
@@ -315,7 +323,7 @@
     }
     .oc-week-days {
         display: grid;
-        grid-template-columns: repeat(7,minmax(0,1fr));
+        grid-template-columns: repeat(5,minmax(0,1fr));
         gap: 10px;
     }
     .oc-week-days button {

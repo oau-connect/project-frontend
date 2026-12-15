@@ -187,21 +187,11 @@
     gap: 18px;
 }
 .auth-back-button {
-    flex: 0 0 58px;
-    width: 58px;
-    height: 58px;
-    border: 0;
-    border-radius: 50%;
     background: #eff0fc;
     color: var(--auth-blue);
-    font-size: 38px;
-    line-height: 1;
-    cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease;
 }
 .auth-back-button:hover {
     background: #e3e5fa;
-    transform: translateX(-3px);
 }
 .auth-page-header h1 {
     font-size: clamp(27px, 6vw, 38px);
@@ -505,11 +495,6 @@
     display: flex;
     align-items: center;
     gap: 14px;
-}
-.onboarding-top .auth-back-button {
-    width: 48px;
-    height: 48px;
-    flex-basis: 48px;
 }
 .onboarding-top > small {
     white-space: nowrap;
@@ -839,17 +824,6 @@
 .auth-primary-button:hover {
     transform: none;
     box-shadow: none;
-}
-.auth-back-button,.onboarding-top .auth-back-button {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    display: grid;
-    place-items: center;
-}
-.auth-back-button img {
-    width: 20px;
-    height: 20px;
 }
 .auth-page-header {
     gap: 12px;

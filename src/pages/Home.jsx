@@ -1,723 +1,309 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useAuth } from '../context/useAuth'
+import {
+  CalendarCountSkeleton,
+  EmptyState,
+  InlineErrorState,
+  TutorialCardsSkeleton,
+} from '../components/AsyncState'
 import BottomNav, { BrandIcon } from '../components/BottomNav'
-import { getBookings } from '../utils/bookings'
-import { tutors, classes } from '../data/tutorials'
+import { useAuth } from '../context/useAuth'
+import { useAsyncResource } from '../hooks/useAsyncResource'
 import PostDetail from './PostDetail'
+import { tutorialService } from '../services/tutorials.js'
+import {
+  formatNaira,
+  getLagosDateWindow,
+  getNextTimetableSlot,
+  getTutorialSlotsForDate,
+  normalizeCourseCode,
+} from '../utils/tutorialCalendar.js'
 import './Home.css'
 
-
-// Campus news data
-
 const news = [
-  [
-    'CSC 201 · Dayo · 2h ago',
-    'Saturday’s class moves to ETF 2',
-  ],
-  [
-    'Faculty of Science · 5h ago',
-    'Week 6 lecture notes are up',
-  ],
-  [
-    'Student Union · Yesterday',
-    'Exam timetable is out',
-  ],
+  ['CSC 201 · Dayo · 2h ago', 'Saturday’s class moves to ETF 2'],
+  ['Faculty of Science · 5h ago', 'Week 6 lecture notes are up'],
+  ['Student Union · Yesterday', 'Exam timetable is out'],
 ]
 
+function tutorDisplayName(tutorial) {
+  return tutorial.tutor?.tutorProfile?.displayName || tutorial.tutor?.fullName || 'Tutor'
+}
 
-// Calendar data
-
-const shortDays = [
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-  'Sun',
-]
-
-const fullDays = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-]
-
-
-// Retrieve the student's saved profile
-
-
+function tutorialAvailability(tutorial) {
+  if (tutorial.enrolmentStatus === 'active') return 'Enrolled'
+  if (tutorial.enrolmentStatus === 'pending') return 'Payment pending'
+  if (tutorial.enrolmentStatus === 'expired') return 'Renewal needed'
+  if (tutorial.remainingSeats === 0) return 'Full'
+  return tutorial.remainingSeats === null ? 'Available' : `${tutorial.remainingSeats} left`
+}
 
 function Home() {
-
   const navigate = useNavigate()
-
-
-  // Student information and bookings
-
   const { user } = useAuth()
-  const [bookings] = useState(() => getBookings(user?.id))
-  const profile = user || { firstName: '', courses: [] }
-
-  const booking = bookings.find(
-    (item) => item.status === 'Upcoming'
-  )
-
-  const welcomeKey = `oc-home-welcome:${user?.id || 'anonymous'}`
-
-  // Homepage states
-
-  const [welcome, setWelcome] = useState(
-    () => !sessionStorage.getItem(welcomeKey)
-  )
-
+  const [welcome, setWelcome] = useState(() => {
+    try {
+      return !sessionStorage.getItem(`oc-home-welcome:${user?.id}`)
+    } catch {
+      return false
+    }
+  })
   const [filter, setFilter] = useState('For you')
-  const [day, setDay] = useState(13)
+  const [selectedDateKey, setSelectedDateKey] = useState(null)
   const [search, setSearch] = useState('')
-
-
-  // Student's selected course
-
-  const course = profile.courses?.[0] || 'CSC 201'
-
-
-  // Find a recommended tutorial
-
-  const recommended = classes.find(
-    (item) => item.course === 'PHY 102'
+  const [now] = useState(() => new Date())
+  const dates = useMemo(() => getLagosDateWindow(now), [now])
+  const selectedDate = dates.find((date) => date.dateKey === selectedDateKey) || dates[0]
+  const loadTutorials = useCallback((signal) => tutorialService.list({}, { signal }), [])
+  const loadTimetable = useCallback(
+    (signal) => tutorialService.getStudentTimetable({ signal }),
+    [],
   )
-
-
-  // Generate a tutorial details URL
-
-  function detail(selectedClass) {
-    return `/tutorials/details?id=${encodeURIComponent(selectedClass.id)}&type=class`
-  }
-
-
-  // Find the tutor for the student's booking
-
-  const tutor = tutors.find(
-    (item) => item.name === booking?.tutor
-  )
-
-
-  // Find classes for the selected calendar day
-
-  const daily = classes.filter(
-    (item) => Number(item.date) === day
-  )
-
-
-  // Handle desktop search submission
+  const catalogue = useAsyncResource(loadTutorials)
+  const timetable = useAsyncResource(loadTimetable)
+  const tutorials = catalogue.data || []
+  const activeTimetable = timetable.data || []
+  const dailyTutorials = getTutorialSlotsForDate(tutorials, selectedDate)
+  const nextClass = getNextTimetableSlot(activeTimetable, dates, now)
+  const nextTutorial = tutorials.find((item) => item.id === nextClass?.slot.tutorialId)
+  const enrolledClassCount = dates.reduce((count, date) => {
+    const day = activeTimetable.find((item) => item.dayOfWeek === date.dayOfWeek)
+    return count + (Array.isArray(day?.slots) ? day.slots.length : 0)
+  }, 0)
+  const profileName = user?.firstName || user?.fullName?.split(/\s+/)[0] || ''
+  const courseCodes = new Set((user?.courses || []).map(normalizeCourseCode).filter(Boolean))
+  const recommendations = tutorials
+    .filter((tutorial) => courseCodes.has(normalizeCourseCode(tutorial.courseCode)))
+    .slice(0, 3)
+  const courseLabel = user?.courses?.slice(0, 2).join(' · ')
 
   function handleSearch(event) {
     event.preventDefault()
-    navigate('/tutorials')
+    const query = search.trim()
+    navigate(query ? `/tutorials?search=${encodeURIComponent(query)}` : '/tutorials')
   }
 
-
-  // Dismiss the first-visit welcome message
-
   function dismissWelcome() {
-    sessionStorage.setItem(welcomeKey, '1')
+    try {
+      sessionStorage.setItem(`oc-home-welcome:${user?.id}`, '1')
+    } catch {
+      // The welcome notice is optional when browser storage is unavailable.
+    }
     setWelcome(false)
   }
 
-
   return (
     <div className="home-page oc-home motion-page">
-
-      {/* Homepage header */}
-
       <header className="oc-home-header">
-
         <Link to="/">
-          <img
-            className="oc-home-mark"
-            src="/brand/logo/oau-connect-mark.svg"
-            alt="OAU Connect"
-          />
+          <img className="oc-home-mark" src="/brand/logo/oau-connect-mark.svg" alt="OAU Connect" />
         </Link>
-
-        <Link
-          className="oc-home-avatar"
-          to="/profile"
-        >
-          {profile.firstName[0]}
+        <Link className="oc-home-avatar" to="/profile" aria-label="Open profile">
+          {profileName[0]?.toUpperCase() || '?'}
         </Link>
-
-
-        {/* Desktop top navigation */}
-
         <div className="oc-home-desktop-bar">
-
           <strong>Home</strong>
-
           <form onSubmit={handleSearch}>
-
             <BrandIcon name="search" />
-
             <input
               aria-label="Search tutorials"
               placeholder="Search tutorials, courses, tutors"
               value={search}
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
+              onChange={(event) => setSearch(event.target.value)}
             />
-
           </form>
-
-          <Link
-            to="/#campus-news"
-            aria-label="Campus updates"
-          >
-            <BrandIcon name="bell" />
-          </Link>
-
+          <Link to="/#campus-news" aria-label="Campus updates"><BrandIcon name="bell" /></Link>
         </div>
-
       </header>
 
-
-      {/* Main homepage content */}
-
       <main className="oc-home-content">
-
         <div className="oc-home-main">
-
-          {/* Student greeting */}
-
-          <h1>
-            {booking
-              ? `Good afternoon, ${profile.firstName}`
-              : `Hi, ${profile.firstName}`}
-          </h1>
-
+          <h1>Hi{profileName ? `, ${profileName}` : ''}</h1>
           <p className="oc-home-date">
-            Saturday, 13 December · {bookings.length} classes this week
+            {dates[0].weekday}, {dates[0].day} {dates[0].monthLong} · {enrolledClassCount} enrolled classes in the next five days
           </p>
 
-
-          {/* First-visit welcome message */}
-
-          {!booking && welcome && (
-
+          {welcome && (
             <div className="oc-welcome-toast motion-notification">
-
-              <img
-                src="/brand/logo/oau-connect-mark-white.svg"
-                alt=""
-              />
-
+              <img src="/brand/logo/oau-connect-mark-white.svg" alt="" />
               <div>
-
-                <strong>Welcome, {profile.firstName}</strong>
-
-                <p>
-                  You’re set up with {profile.courses?.length || 0} courses.
-                </p>
-
+                <strong>Welcome{profileName ? `, ${profileName}` : ''}</strong>
+                <p>{user?.courses?.length || 0} courses saved to your profile.</p>
               </div>
-
-              <button
-                aria-label="Dismiss welcome"
-                onClick={dismissWelcome}
-              >
-                ×
-              </button>
-
+              <button type="button" aria-label="Dismiss welcome" onClick={dismissWelcome}>×</button>
             </div>
-
           )}
 
-
-          {/* Display a pass if the student has a booking */}
-
-          {booking ? (
-
-            <section className="oc-next-pass">
-
+          {timetable.status === 'loading' ? (
+            <section className="oc-next-pass" aria-busy="true">
+              <CalendarCountSkeleton />
+              <p>Loading your enrolled schedule</p>
+            </section>
+          ) : timetable.status === 'error' ? (
+            <InlineErrorState message={timetable.error?.message} onRetry={timetable.retry} />
+          ) : nextClass ? (
+            <section className="oc-next-pass motion-card">
               <div className="oc-pass-top">
-
-                <span>Next class</span>
-
-                <span>
-                  {booking.demo
-                    ? 'Demo booking'
-                    : 'Pass ready'}
-                </span>
-
+                <span>Next enrolled tutorial</span>
+                <span>{nextClass.date.weekdayShort} {nextClass.date.day} {nextClass.date.monthShort}</span>
               </div>
-
-
-              {/* Booked tutorial information */}
-
               <div className="oc-pass-body">
-
                 <div>
-
-                  <h2>{booking.course}</h2>
-
-                  <p>
-                    {booking.title} · {booking.venue}
-                  </p>
-
-                  <p className="oc-pass-tutor">
-
-                    {tutor?.image && (
-                      <img
-                        src={tutor.image}
-                        alt=""
-                      />
-                    )}
-
-                    with {booking.tutor}
-
-                  </p>
-
-                  <p>{booking.time}</p>
-
+                  <h2>{nextTutorial?.courseCode || nextClass.slot.tutorialTitle}</h2>
+                  <p>{nextClass.slot.tutorialTitle} · {nextClass.slot.location}</p>
+                  <p>{nextClass.slot.startTime}–{nextClass.slot.endTime}</p>
                 </div>
-
-
-                {/* Pass preview */}
-
-                <Link
-                  to="/pass"
-                  className="oc-pass-preview"
-                >
-
-                  <BrandIcon name="pass" />
-
-                  <small>
-                    {booking.demo
-                      ? 'Demo pass'
-                      : 'View pass'}
-                  </small>
-
-                </Link>
-
               </div>
-
-
-              {/* Mobile pass button */}
-
-              <Link
-                className="oc-pass-mobile-action"
-                to="/pass"
-              >
-                Tap to show your pass
-              </Link>
-
-
-              {/* Desktop pass button */}
-
-              <div className="oc-pass-desktop-actions">
-
-                <Link to="/pass">
-                  Show my pass
-                </Link>
-
-              </div>
-
+              <Link className="oc-home-next-link" to="/week">View my timetable</Link>
             </section>
-
           ) : (
-
-            /* Empty state for students without bookings */
-
             <section className="oc-empty-pass">
-
-              <img
-                src="/brand/illustrations/waiting.jpg"
-                alt="Student waiting on campus"
-              />
-
               <div>
-
-                <p>No classes yet</p>
-
-                <h2>
-                  Your pass shows up here once you join a tutorial.
-                </h2>
-
-                <Link to="/tutorials">
-                  Find tutorials for {course}
-                </Link>
-
+                <p>{enrolledClassCount ? 'No scheduled class in the next five days' : 'No active tutorial enrolments'}</p>
+                <h2>Your timetable will show active, paid tutorial schedules here.</h2>
+                <Link to="/tutorials">Explore published tutorials</Link>
               </div>
-
             </section>
-
           )}
 
-
-          {/* Mobile quick actions */}
-
-          {booking && (
-
-            <div className="oc-quick-actions">
-
-              <Link to="/tutorials">
-
-                <BrandIcon name="search" />
-
-                Find tutorials
-
-              </Link>
-
-              <Link to="/week">
-
-                <BrandIcon name="calendar" />
-
-                My week
-
-              </Link>
-
-            </div>
-
-          )}
-
-
-          {/* Desktop weekly calendar */}
+          <div className="oc-quick-actions">
+            <Link to="/tutorials"><BrandIcon name="search" />Find tutorials</Link>
+            <Link to="/week"><BrandIcon name="calendar" />My week</Link>
+          </div>
 
           <section className="oc-home-week">
-
             <div className="oc-home-heading">
-
-              <h2>This week</h2>
-
-              <Link to="/tutorials">
-                Find more tutorials
-              </Link>
-
+              <h2>Next five days</h2>
+              <Link to="/tutorials">Browse all tutorials</Link>
             </div>
-
-
-            {/* Calendar day selection */}
-
-            <div className="oc-week-days">
-
-              {shortDays.map((dayName, index) => {
-
-                const date = index + 8
-
-                const count = classes.filter(
-                  (item) => Number(item.date) === date
-                ).length
-
+            <div className="oc-week-days" aria-label="Select a date">
+              {dates.map((date) => {
+                const count = catalogue.status === 'success'
+                  ? getTutorialSlotsForDate(tutorials, date).length
+                  : 0
                 return (
-
                   <button
-                    key={dayName}
-                    className={
-                      day === date ? 'selected' : ''
-                    }
-                    onClick={() => setDay(date)}
+                    key={date.dateKey}
+                    type="button"
+                    className={selectedDate.dateKey === date.dateKey ? 'selected' : ''}
+                    aria-pressed={selectedDate.dateKey === date.dateKey}
+                    onClick={() => setSelectedDateKey(date.dateKey)}
                   >
-
-                    {dayName}
-
-                    <strong>{date}</strong>
-
-                    <small>
-                      {count
-                        ? `${count} ${count === 1 ? 'class' : 'classes'}`
-                        : 'no class'}
-                    </small>
-
+                    {date.isToday ? 'Today' : date.weekdayShort}
+                    <strong>{date.day}</strong>
+                    {catalogue.status === 'loading'
+                      ? <CalendarCountSkeleton />
+                      : <small>{count} {count === 1 ? 'class' : 'classes'}</small>}
                   </button>
-
                 )
-
               })}
-
             </div>
-
-
-            {/* Selected day heading */}
-
             <div className="oc-home-heading">
-
-              <h2>
-                {fullDays[day - 8]} {day}
-              </h2>
-
-              <span>
-                {daily.length} classes
-              </span>
-
+              <h2>{selectedDate.weekday} {selectedDate.day} {selectedDate.monthShort}</h2>
+              {catalogue.status === 'success' && <span>{dailyTutorials.length} scheduled</span>}
             </div>
-
-
-            {/* Selected day's tutorial schedule */}
-
-            <div className="oc-schedule">
-
-              {daily.map((selectedClass) => (
-
-                <Link
-                  key={selectedClass.id}
-                  to={detail(selectedClass)}
-                >
-
-                  <div>
-                    {selectedClass.time}
-                  </div>
-
-                  <div>
-
-                    <strong>
-                      {selectedClass.title}
-                    </strong>
-
-                    <small>
-                      {selectedClass.tutor} · {selectedClass.venue}
-                    </small>
-
-                  </div>
-
-                  <strong>
-
-                    {bookings.some(
-                      (item) => item.id === selectedClass.id
-                    )
-                      ? 'Booked'
-                      : selectedClass.price}
-
-                  </strong>
-
-                </Link>
-
-              ))}
-
-              {!daily.length && (
-                <p>No classes</p>
-              )}
-
-            </div>
-
+            {catalogue.status === 'loading' ? (
+              <TutorialCardsSkeleton count={2} />
+            ) : catalogue.status === 'error' ? (
+              <InlineErrorState message={catalogue.error?.message} onRetry={catalogue.retry} />
+            ) : dailyTutorials.length ? (
+              <div className="oc-schedule">
+                {dailyTutorials.map(({ tutorial, slot }) => (
+                  <Link key={`${tutorial.id}-${slot.id}`} to={`/tutorials/details?id=${encodeURIComponent(tutorial.id)}`}>
+                    <div>{slot.startTime}–{slot.endTime}</div>
+                    <div>
+                      <strong>{tutorial.title}</strong>
+                      <small>{tutorDisplayName(tutorial)} · {slot.location}</small>
+                    </div>
+                    <strong>{tutorialAvailability(tutorial)}</strong>
+                  </Link>
+                ))}
+              </div>
+            ) : catalogue.status === 'success' ? (
+              <EmptyState title="No published tutorials scheduled for this date" />
+            ) : null}
           </section>
-
         </div>
 
-
-        {/* Desktop right column */}
-
         <aside className="oc-home-side">
-
-          {/* Recommended tutors */}
-
           <section className="oc-desktop-recommend">
-
             <div className="oc-home-heading">
-
               <h2>For your courses</h2>
-
-              <span>
-                {profile.courses?.slice(0, 2).join(' · ')
-                  || 'CSC 201 · MTH 201'}
-              </span>
-
+              <span>{courseLabel || 'No courses selected'}</span>
             </div>
-
-
-            {/* Stacked tutor cards */}
-
-            <div className="oc-tutor-stack">
-
-              {tutors.slice(0, 3).map((selectedTutor) => {
-
-                const selectedClass = classes.find(
-                  (item) => item.tutorId === selectedTutor.id
-                )
-
-                return (
-
-                  <article key={selectedTutor.id}>
-
-                    {selectedTutor.image ? (
-
-                      <img
-                        src={selectedTutor.image}
-                        alt=""
-                      />
-
-                    ) : (
-
-                      <span className="oc-tutor-initial">
-                        {selectedTutor.name[0]}
-                      </span>
-
-                    )}
-
+            {catalogue.status === 'loading' ? (
+              <TutorialCardsSkeleton count={3} />
+            ) : catalogue.status === 'error' ? (
+              <InlineErrorState message={catalogue.error?.message} onRetry={catalogue.retry} />
+            ) : recommendations.length ? (
+              <div className="oc-tutor-stack">
+                {recommendations.map((tutorial) => (
+                  <article key={tutorial.id}>
+                    <span className="oc-tutor-initial" aria-hidden="true">
+                      {tutorDisplayName(tutorial).trim()[0]?.toUpperCase() || '?'}
+                    </span>
                     <div>
-
-                      <strong>
-                        {selectedTutor.name}
-                      </strong>
-
-                      <small>
-                        {selectedClass?.course || selectedTutor.course}
-                        {' · '}
-                        {selectedClass
-                          ? `${fullDays[selectedClass.date - 8]} ${selectedClass.time}`
-                          : selectedTutor.time}
-                      </small>
-
-                      <b>
-                        {selectedClass?.price || selectedTutor.price}
-                      </b>
-
+                      <strong>{tutorDisplayName(tutorial)}</strong>
+                      <small>{tutorial.courseCode || 'Tutorial'} · {tutorial.title}</small>
+                      <b>{formatNaira(tutorial.priceKobo) || 'Price unavailable'}</b>
                     </div>
-
-                    <Link
-                      to={
-                        selectedClass
-                          ? detail(selectedClass)
-                          : `/tutor/profile?id=${selectedTutor.id}`
-                      }
-                    >
-                      {selectedClass ? 'Join' : 'View'}
-                    </Link>
-
+                    <Link to={`/tutor/profile?id=${encodeURIComponent(tutorial.tutor.id)}`}>View</Link>
                   </article>
-
-                )
-
-              })}
-
-            </div>
-
+                ))}
+              </div>
+            ) : catalogue.status === 'success' ? (
+              <EmptyState
+                title={courseCodes.size ? 'No matching tutorials yet' : 'Add courses to your profile'}
+                message={courseCodes.size ? 'Published tutorials matching your courses will appear here.' : 'Course recommendations use the courses saved in your student profile.'}
+              />
+            ) : null}
           </section>
 
-
-          {/* Campus news section */}
-
-          <section
-            id="campus-news"
-            className="oc-home-news"
-          >
-
+          <section id="campus-news" className="oc-home-news">
             <div className="oc-home-heading">
-
               <h2>Campus news</h2>
-
-
-              {/* News filters */}
-
               <div className="oc-news-filters">
-
                 {['For you', 'Courses'].map((item) => (
-
                   <button
                     key={item}
-                    className={
-                      filter === item ? 'selected' : ''
-                    }
+                    type="button"
+                    className={filter === item ? 'selected' : ''}
                     onClick={() => setFilter(item)}
                   >
                     {item}
                   </button>
-
                 ))}
-
               </div>
-
             </div>
-
-
-            {/* News articles */}
-
             <div className="oc-news-list">
-
               {news.map(([meta, title], index) => (
-
                 <article
                   key={title}
-                  className={`
-                                        ${index === 2 ? 'oc-news-desktop-only' : ''}
-                                        ${!booking && index === 1 ? 'oc-news-first-hidden' : ''}
-                                    `}
-                  hidden={
-                    filter === 'Courses' && index !== 0
-                  }
+                  className={`${index === 2 ? 'oc-news-desktop-only' : ''} ${index === 1 ? 'oc-news-first-hidden' : ''}`}
+                  hidden={filter === 'Courses' && index !== 0}
                 >
-
                   <p>{meta}</p>
-
-                  <h3>
-
-                    {index === 0 ? (
-
-                      <Link to="/?post=room-change">
-                        {title}
-                      </Link>
-
-                    ) : (
-
-                      title
-
-                    )}
-
-                  </h3>
-
+                  <h3>{index === 0 ? <Link to="/?post=room-change">{title}</Link> : title}</h3>
                 </article>
-
               ))}
-
             </div>
-
           </section>
 
-
-          {/* Mobile recommended tutorial */}
-
-          <section className="oc-mobile-recommend">
-
-            <div>
-
-              <p>For your courses</p>
-
-              <h3>PHY 102 weekend tutorial</h3>
-
-              <span>₦3,500 · 6 seats left</span>
-
-            </div>
-
-            <Link
-              to={
-                recommended
-                  ? detail(recommended)
-                  : '/tutorials'
-              }
-            >
-              View
-            </Link>
-
-          </section>
-
+          {catalogue.status === 'success' && recommendations[0] && (
+            <section className="oc-mobile-recommend">
+              <div>
+                <p>For your courses</p>
+                <h3>{recommendations[0].courseCode || 'Tutorial'} · {recommendations[0].title}</h3>
+                <span>{formatNaira(recommendations[0].priceKobo) || 'Price unavailable'}</span>
+              </div>
+              <Link to={`/tutorials/details?id=${encodeURIComponent(recommendations[0].id)}`}>View</Link>
+            </section>
+          )}
         </aside>
-
       </main>
 
-
-      {/* Mobile navigation and desktop sidebar */}
-
       <BottomNav />
-
-
-      {/* S02 - Post Detail bottom sheet */}
-
       <PostDetail />
-
     </div>
   )
 }

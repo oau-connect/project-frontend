@@ -17,6 +17,18 @@ Backend: Node.js, TypeScript, Express, PostgreSQL, Prisma, JWT and Novac.
 - NHD — No Hardcoded Data: remove simulated production information as its authoritative backend integration becomes available.
 - DSH — Dynamic State Handling: implement loading, success, empty and error states for asynchronous operations.
 - MUI — Motion User Interface: provide consistent, purposeful, accessible animations and interaction feedback.
+- PUI — Preserve User Interface: do not cause unnecessary visual regression or remove designed UI components merely because backend functionality is unavailable.
+
+PUI permanent rules:
+
+- Backend integration must not cause unnecessary visual regression.
+- Never remove designed UI components simply because their backend functionality is unavailable.
+- Never display developer-facing implementation messages to ordinary users.
+- Preserve existing designs while replacing prototype data with real server data.
+- Use polished loading, empty, error and unavailable states.
+- Inspect the relevant Figma reference before creating or modifying any page.
+- Explicitly approved product changes take precedence over outdated Figma functionality while preserving its visual language.
+- Successful compilation alone does not establish visual correctness.
 
 # Integration rules
 

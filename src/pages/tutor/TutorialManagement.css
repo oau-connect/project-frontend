@@ -1,0 +1,470 @@
+.tutorial-management {
+    display: grid;
+    gap: 18px;
+    color: #12142a;
+}
+
+.tutorial-management-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.tutorial-management-heading h1 {
+    margin: 0 0 4px;
+    font-size: clamp(24px, 4vw, 32px);
+}
+
+.tutorial-management-heading p {
+    margin: 0;
+    color: #65677e;
+}
+
+.tm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #deddec;
+    border-radius: 12px;
+    background: white;
+    color: #2a2e9e;
+    font: inherit;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.tm-button:focus-visible,
+.tutorial-management-search input:focus-visible,
+.tutorial-management-card:focus-visible {
+    outline: 3px solid #777be0;
+    outline-offset: 3px;
+}
+
+.tm-button--primary {
+    border-color: #2a2e9e;
+    background: #2a2e9e;
+    color: white !important;
+}
+
+.tm-button--danger {
+    border-color: #b8402a;
+    background: #b8402a;
+    color: white;
+}
+
+.tm-button--secondary {
+    background: white;
+    color: #2a2e9e;
+}
+
+.tm-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.tutorial-management-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #deddec;
+    border-radius: 14px;
+    background: white;
+    color: #555770;
+}
+
+.tutorial-management-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #12142a;
+    font: inherit;
+}
+
+.tutorial-management-search span {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.tutorial-management-list {
+    display: grid;
+    gap: 12px;
+}
+
+.tutorial-management-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 18px;
+    border: 1px solid #e2e1ee;
+    border-radius: 18px;
+    background: white;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tutorial-management-card > div {
+    min-width: 0;
+}
+
+.tutorial-management-card h2 {
+    margin: 4px 0;
+    font-size: 17px;
+}
+
+.tutorial-management-card p {
+    margin: 0;
+    color: #65677e;
+    font-size: 13px;
+}
+
+.tutorial-management-card > strong {
+    white-space: nowrap;
+}
+
+.tutorial-management-course {
+    color: #2a2e9e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tutorial-management-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eeeef7;
+    color: #4a4c66;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tutorial-management-status--published {
+    background: #e4f3e9;
+    color: #0f7a3e;
+}
+
+.tutorial-management-status--closed {
+    background: #fce8e5;
+    color: #a42b20;
+}
+
+.tutorial-management-feedback {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #eef0fb;
+    color: #2a2e9e;
+}
+
+.tutorial-management-feedback--error {
+    background: #fff3f0;
+    color: #a42b20;
+}
+
+.tutorial-management-feedback--warning {
+    background: #fff8e9;
+    color: #765516;
+}
+
+.tutorial-management-dialog {
+    width: min(94vw, 720px);
+    max-width: 720px;
+    max-height: min(88dvh, 840px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #deddec;
+    border-radius: 24px;
+    background: #faf8f3;
+    color: #12142a;
+    box-shadow: 0 24px 80px #12142a40;
+}
+
+.tutorial-management-dialog::backdrop {
+    background: #12142a66;
+    backdrop-filter: blur(7px);
+}
+
+.tutorial-management-dialog__content {
+    display: grid;
+    gap: 20px;
+    padding: clamp(20px, 4vw, 32px);
+}
+
+.tutorial-management-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.tutorial-management-dialog__header h2 {
+    margin: 8px 0 0;
+    font-size: clamp(21px, 3vw, 28px);
+}
+
+.tutorial-management-close {
+    flex-shrink: 0;
+    background: #eeedf9;
+    color: #2a2e9e;
+    font-size: 24px;
+}
+
+.tutorial-management-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.tutorial-management-facts > div {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e2e1ee;
+    border-radius: 14px;
+    background: white;
+}
+
+.tutorial-management-facts span {
+    color: #65677e;
+    font-size: 12px;
+}
+
+.tutorial-management-facts strong {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tutorial-management-access-note {
+    margin: 0;
+    color: #555770;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tutorial-management-actions,
+.tutorial-management-confirm > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tutorial-management-actions .tm-button {
+    flex: 1 1 190px;
+}
+
+.tutorial-management-confirm {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e2e1ee;
+    border-radius: 16px;
+    background: white;
+}
+
+.tutorial-management-confirm p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.tutorial-management-preview {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid #e2e1ee;
+    border-radius: 18px;
+    background: white;
+}
+
+.tutorial-management-preview h3,
+.tutorial-management-preview p {
+    margin: 0;
+}
+
+.tutorial-management-preview h3 {
+    font-size: 22px;
+}
+
+.tutorial-management-preview p {
+    color: #555770;
+    line-height: 1.5;
+}
+
+.tutorial-management-preview .tm-button {
+    justify-self: start;
+}
+.tutorial-management-footer {
+    position: sticky;
+    z-index: 4;
+    bottom: -32px;
+    margin: 0 -32px -32px;
+    padding: 14px 32px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e2e1ee;
+    background: #faf8f3f2;
+    backdrop-filter: blur(10px);
+}
+.tutorial-management-empty {
+    overflow: hidden;
+    border: 1px solid #e2e1ee;
+    border-radius: 20px;
+    background: white;
+}
+.tutorial-management-empty > img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+}
+.tutorial-management-empty > div {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+}
+.tutorial-management-empty h2,
+.tutorial-management-empty p {
+    margin: 0;
+}
+.tutorial-management-empty__steps {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #f2f2f8;
+}
+.tutorial-management-empty__steps span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tutorial-management-empty__steps b {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+    background: #e4e5fb;
+    color: #2a2e9e;
+}
+.tutorial-management-empty .tm-button {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .tutorial-management-heading {
+        align-items: flex-start;
+    }
+
+    .tutorial-management-heading .tm-button {
+        flex: 0 0 auto;
+        padding-inline: 12px;
+    }
+
+    .tutorial-management-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 12px;
+        padding: 15px;
+    }
+
+    .tutorial-management-card .tutorial-management-status {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .tutorial-management-card > div {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .tutorial-management-card > strong {
+        grid-column: 2;
+        grid-row: 2;
+        font-size: 13px;
+    }
+
+    .tutorial-management-dialog[open] {
+        position: fixed;
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: min(90dvh, 820px);
+        margin: 0;
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-radius: 24px 24px 0 0;
+        animation: tutorial-sheet-enter 180ms ease-out both;
+    }
+
+    .tutorial-management-dialog__content {
+        gap: 16px;
+        padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+    }
+
+    .tutorial-management-facts {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .tutorial-management-facts > div {
+        grid-template-columns: minmax(110px, 0.75fr) minmax(0, 1.25fr);
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .tutorial-management-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tutorial-management-footer {
+        bottom: -22px;
+        margin: 0 -18px -22px;
+        padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .tutorial-management-actions .tm-button {
+        min-width: 0;
+        min-height: 48px;
+        padding: 9px;
+        font-size: 13px;
+    }
+
+    .tutorial-management-actions .tm-button--primary,
+    .tutorial-management-actions .tm-button--danger {
+        grid-column: 1 / -1;
+    }
+}
+
+@keyframes tutorial-sheet-enter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tm-button {
+        transition: none;
+    }
+
+    .tutorial-management-dialog[open] {
+        animation: none;
+    }
+}
