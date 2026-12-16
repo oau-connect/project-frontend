@@ -12,6 +12,7 @@ import './TutorDashboard.css'
 import { Account, NewsManager } from './TutorFinish'
 import TutorialForm from './TutorialForm'
 import TutorialManagement from './TutorialManagement'
+import PayoutSettings from './PayoutSettings'
 
 function Icon({ name }) {
     return <img className="tu-icon" src={`/brand/icons/${name}.svg`} alt="" />
@@ -308,4 +309,8 @@ export function TutorNews() {
 
 export function TutorAccount() {
     return <Layout title="Tutor profile"><Account /></Layout>
+}
+
+export function TutorPayout() {
+    return <Layout title="Payout settings" back><PayoutSettings /></Layout>
 }

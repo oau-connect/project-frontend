@@ -31,7 +31,8 @@ import {
   TutorManual,
   TutorResult,
   TutorNews,
-  TutorAccount
+  TutorAccount,
+  TutorPayout
 } from './pages/tutor/TutorPages'
 import './App.css'
 
@@ -74,6 +75,7 @@ function App() {
       <Route path="/tutor/result" element={<RequireAuth allowedRoles={['tutor']}><TutorResult /></RequireAuth>} />
       <Route path="/tutor/news" element={<RequireAuth allowedRoles={['tutor']}><TutorNews /></RequireAuth>} />
       <Route path="/tutor/account" element={<RequireAuth allowedRoles={['tutor']}><TutorAccount /></RequireAuth>} />
+      <Route path="/tutor/payout" element={<RequireAuth allowedRoles={['tutor']}><TutorPayout /></RequireAuth>} />
     </Routes>
   )
 }

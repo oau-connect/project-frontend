@@ -149,7 +149,7 @@ export function Account() {
             <div className="tf-card"><small>Bio</small><p>{profile.bio}</p></div>
             <div className="tf-card tf-options">
                 <button onClick={() => { setDraft(profile); setEditing(true) }}>Edit profile <Icon name="chevron-right" /></button>
-                <button onClick={() => setNotice('Novac account connection is not available yet.')}>Payments <span>Via Novac</span><Icon name="chevron-right" /></button>
+                <Link to="/tutor/payout">Payments <span>Payout account</span><Icon name="chevron-right" /></Link>
                 <button onClick={() => setNotifications(current => !current)}>Notifications <span>{notifications ? 'On' : 'Off'}</span><Icon name="chevron-right" /></button>
                 <button onClick={() => setNotice('Support contact has not been configured.')}>Help and support <Icon name="chevron-right" /></button>
                 <button type="button" className="tf-danger" onClick={async () => {

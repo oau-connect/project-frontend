@@ -48,6 +48,29 @@
     object-fit: cover;
 }
 
+.checkout-tutor-avatar {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    place-items: center;
+    border-radius: 50%;
+    background: #edeefa;
+    color: #2a2e9e;
+    font-weight: 750;
+}
+
+.checkout-recovery-link {
+    display: flex;
+    justify-content: center;
+    padding: 0 20px 24px;
+}
+
+.checkout-recovery-link a {
+    color: #2a2e9e;
+    font-weight: 650;
+}
+
 .checkout-tutor h3 {
     font-size: 16px;
     font-weight: 650;
@@ -166,6 +189,11 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
+}
+
+.checkout-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .checkout-footer p {

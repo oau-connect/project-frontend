@@ -182,6 +182,22 @@
     background: #fff8e9;
     color: #765516;
 }
+.tutorial-management-payout-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: #2a2e9e;
+    color: white;
+    font-weight: 700;
+    text-decoration: none;
+}
+.tutorial-management-payout-link:focus-visible {
+    outline: 3px solid #777be0;
+    outline-offset: 3px;
+}
 
 .tutorial-management-dialog {
     width: min(94vw, 720px);

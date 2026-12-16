@@ -88,7 +88,11 @@ test('PATCH and DELETE use their HTTP methods and DELETE accepts 204', async () 
 test('backend validation errors preserve the HTTP status, code, and message', async () => {
     globalThis.fetch = async () => jsonResponse({
         success: false,
-        error: { code: 'VALIDATION_ERROR', message: 'Request validation failed' },
+        error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Request validation failed',
+            details: { fields: [{ path: 'price_kobo', message: 'Number must be greater than or equal to 0' }] },
+        },
     }, 400)
 
     await assert.rejects(api.post('/auth/signup', { body: {} }), (error) => {
@@ -97,6 +101,10 @@ test('backend validation errors preserve the HTTP status, code, and message', as
         assert.equal(error.status, 400)
         assert.equal(error.code, 'VALIDATION_ERROR')
         assert.equal(error.message, 'Request validation failed')
+        assert.deepEqual(error.details.fields, [{
+            path: 'price_kobo',
+            message: 'Number must be greater than or equal to 0',
+        }])
         return true
     })
 })

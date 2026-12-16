@@ -36,6 +36,7 @@ function TutorialDialog({
     onShare,
     onPublish,
     onCloseTutorial,
+    payoutRequired,
 }) {
     const dialogRef = useRef(null)
     const [confirmClose, setConfirmClose] = useState(false)
@@ -126,6 +127,14 @@ function TutorialDialog({
                         </p>
 
                         {error && <p className="tutorial-management-feedback tutorial-management-feedback--error" role="alert">{error}</p>}
+                        {payoutRequired && (
+                            <Link
+                                className="tutorial-management-payout-link"
+                                to={`/tutor/payout?tutorialId=${encodeURIComponent(tutorial.id)}`}
+                            >
+                                Set up payout details
+                            </Link>
+                        )}
                         {notice && <p className="tutorial-management-feedback" role="status">{notice}</p>}
 
                         {confirmClose ? (
@@ -254,9 +263,10 @@ export default function TutorialManagement() {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const [search, setSearch] = useState(() => searchParams.get('search') || '')
-    const [selectedId, setSelectedId] = useState(null)
+    const [selectedId, setSelectedId] = useState(() => searchParams.get('manage'))
     const [busy, setBusy] = useState(false)
     const [actionError, setActionError] = useState('')
+    const [payoutRequired, setPayoutRequired] = useState(false)
     const [notice, setNotice] = useState('')
     const loadMine = useCallback((signal) => tutorialService.listMine({ signal }), [])
     const loadPublished = useCallback((signal) => tutorialService.list({}, { signal }), [])
@@ -284,6 +294,7 @@ export default function TutorialManagement() {
     function openTutorial(tutorial) {
         setActionError('')
         setNotice('')
+        setPayoutRequired(false)
         setSelectedId(tutorial.id)
     }
 
@@ -297,12 +308,18 @@ export default function TutorialManagement() {
         setBusy(true)
         setActionError('')
         setNotice('')
+        setPayoutRequired(false)
         try {
             await tutorialService.publishTutorial(selected.id)
             setNotice('Tutorial published.')
             refreshTutorials()
         } catch (error) {
-            setActionError(error?.message || 'Could not publish this tutorial.')
+            if (error?.code === 'PAYOUT_ACCOUNT_REQUIRED') {
+                setPayoutRequired(true)
+                setActionError('Add payout details before publishing this paid tutorial.')
+            } else {
+                setActionError(error?.message || 'Could not publish this tutorial.')
+            }
         } finally {
             setBusy(false)
         }
@@ -441,6 +458,7 @@ export default function TutorialManagement() {
                     busy={busy}
                     error={actionError}
                     notice={notice}
+                    payoutRequired={payoutRequired}
                     onClose={() => setSelectedId(null)}
                     onEdit={(id) => navigate(`/tutor/create?id=${encodeURIComponent(id)}`)}
                     onShare={shareTutorial}

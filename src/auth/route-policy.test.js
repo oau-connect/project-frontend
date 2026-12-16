@@ -14,6 +14,10 @@ test('root routing waits for restoration and directs each known state safely', (
 
 test('post-login routing preserves role-compatible protected destinations', () => {
     assert.deepEqual(
+        getPostAuthDestination('student', { pathname: '/payment/status', search: '?reference=payment-reference-123456&status=failed' }),
+        { pathname: '/payment/status', search: '?reference=payment-reference-123456&status=failed', hash: '' },
+    )
+    assert.deepEqual(
         getPostAuthDestination('student', { pathname: '/tutorials/details', search: '?id=one', hash: '#schedule' }),
         { pathname: '/tutorials/details', search: '?id=one', hash: '#schedule' },
     )

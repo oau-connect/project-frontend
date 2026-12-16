@@ -141,8 +141,22 @@ export function createTutorialService(client = sessionAdapter) {
             signal,
         })
         if (!isRecord(data) || typeof data.enrolmentId !== 'string' ||
-            typeof data.reference !== 'string' || typeof data.checkoutUrl !== 'string') {
+            typeof data.paymentRequired !== 'boolean') {
             throw new TypeError('The enrolment response did not contain the supported checkout details.')
+        }
+        if (!data.paymentRequired) {
+            if (data.enrolmentStatus !== 'active' || typeof data.paidUntil !== 'string' ||
+                !Number.isFinite(Date.parse(data.paidUntil))) {
+                throw new TypeError('The free enrolment response did not match the supported API structure.')
+            }
+            return data
+        }
+        if (typeof data.reference !== 'string' ||
+            typeof data.checkoutUrl !== 'string' ||
+            !Number.isSafeInteger(data.amountKobo) ||
+            data.amountKobo <= 0 ||
+            data.currency !== 'NGN') {
+            throw new TypeError('The paid enrolment response did not contain the supported checkout details.')
         }
 
         let checkoutUrl

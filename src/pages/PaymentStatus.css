@@ -55,6 +55,24 @@
     border-radius: 50%;
 }
 
+.checking-tutor-avatar {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: #edeefa;
+    color: #2a2e9e;
+    font-weight: 750;
+}
+
+.checking-poll-error {
+    margin: 0 0 12px;
+    color: #8a4b20;
+    font-size: 13px;
+}
+
 .checking-tutor h3 {
     margin: 0 0 2px;
     font-size: 16px;

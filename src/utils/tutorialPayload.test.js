@@ -53,6 +53,17 @@ test('tutorial form converts decimal naira to exact kobo', () => {
     assert.equal(buildTutorialPayload({ ...form, priceNaira: '0.29' }).price_kobo, 29)
 })
 
+test('free tutorials keep the backend price at zero and retain their access period', () => {
+    const payload = buildTutorialPayload({
+        ...form,
+        tutorialType: 'free',
+        priceNaira: '0',
+    })
+
+    assert.equal(payload.price_kobo, 0)
+    assert.equal(payload.billing_period_days, 30)
+})
+
 test('tutorial form validation rejects incomplete and invalid schedules and prices', () => {
     assert.match(validateTutorialForm({ ...form, priceNaira: '125.999' }), /price/)
     assert.match(validateTutorialForm({

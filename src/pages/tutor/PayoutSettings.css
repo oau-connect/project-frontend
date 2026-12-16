@@ -1,0 +1,224 @@
+.payout-settings {
+    display: grid;
+    gap: 18px;
+    max-width: 760px;
+    color: #12142a;
+}
+
+.payout-settings-heading > p:first-child {
+    margin: 18px 0 4px;
+    color: #2a2e9e;
+    font-weight: 700;
+}
+
+.payout-settings-heading h1 {
+    margin: 0;
+    font-size: clamp(26px, 5vw, 36px);
+}
+
+.payout-settings-intro {
+    margin: 8px 0 0;
+    color: #555770;
+    line-height: 1.5;
+}
+
+.payout-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px 0 8px;
+    border: 0;
+    border-radius: 24px;
+    background: #eeedf9;
+    color: #2a2e9e;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.payout-back img {
+    width: 28px;
+    height: 28px;
+}
+
+.payout-back:focus-visible,
+.payout-button:focus-visible,
+.payout-settings input:focus-visible {
+    outline: 3px solid #777be0;
+    outline-offset: 3px;
+}
+
+.payout-account-status,
+.payout-settings-form {
+    border: 1px solid #e2e1ee;
+    border-radius: 20px;
+    background: white;
+}
+
+.payout-account-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+}
+
+.payout-status-indicator {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #999bad;
+}
+
+.payout-status-indicator.is-saved {
+    background: #16834a;
+}
+
+.payout-account-status p {
+    margin: 5px 0;
+    color: #454760;
+}
+
+.payout-account-status small,
+.payout-settings-form label small {
+    display: block;
+    margin-top: 6px;
+    color: #666980;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.payout-settings-note {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #f0effa;
+    color: #454760;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.payout-settings-form {
+    display: grid;
+    gap: 18px;
+    padding: clamp(18px, 4vw, 28px);
+}
+
+.payout-settings-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e8e7f1;
+}
+
+.payout-settings-section-title img {
+    width: 28px;
+    height: 28px;
+}
+
+.payout-settings-section-title h2,
+.payout-settings-section-title p {
+    margin: 0;
+}
+
+.payout-settings-section-title p {
+    margin-top: 4px;
+    color: #666980;
+    font-size: 13px;
+}
+
+.payout-settings-form > label {
+    display: grid;
+    gap: 6px;
+    font-weight: 650;
+}
+
+.payout-settings-form input {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid #deddec;
+    border-radius: 12px;
+    background: #fff;
+    color: #12142a;
+    font: inherit;
+    font-weight: 400;
+}
+
+.payout-settings-message {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.payout-settings-message.is-error {
+    background: #fff1ee;
+    color: #a42b20;
+}
+
+.payout-settings-message.is-success {
+    background: #e8f5ed;
+    color: #126b3c;
+}
+
+.payout-settings-actions {
+    display: flex;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.payout-button {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1px solid #deddec;
+    border-radius: 28px;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.payout-button--primary {
+    border-color: #2a2e9e;
+    background: #2a2e9e;
+    color: white;
+}
+
+.payout-button--secondary {
+    background: white;
+    color: #2a2e9e;
+}
+
+.payout-button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.payout-return-link {
+    justify-self: center;
+    color: #2a2e9e;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (min-width: 1000px) {
+    .payout-button {
+        border-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .payout-button {
+        transition: none;
+    }
+}

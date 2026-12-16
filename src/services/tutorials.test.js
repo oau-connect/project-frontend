@@ -95,8 +95,12 @@ test('enrolment uses the actual authenticated POST response and validates checko
             calls.push({ path, options })
             return {
                 enrolmentId: 'enrolment-id',
+                paymentRequired: true,
+                paymentStatus: 'pending',
                 reference: 'payment-reference',
                 checkoutUrl: 'https://checkout.example.test/session',
+                amountKobo: 250000,
+                currency: 'NGN',
             }
         },
     })
@@ -108,18 +112,57 @@ test('enrolment uses the actual authenticated POST response and validates checko
     assert.equal(result.reference, 'payment-reference')
 })
 
+test('free enrolment returns the backend-authorized active period without a payment reference', async () => {
+    const calls = []
+    const service = createTutorialService({
+        requestAuthenticated: async (path, options) => {
+            calls.push({ path, options })
+            return {
+                enrolmentId: 'enrolment-id',
+                paymentRequired: false,
+                enrolmentStatus: 'active',
+                paidUntil: '2027-01-14T12:00:00.000Z',
+            }
+        },
+    })
+
+    const result = await service.startEnrolment('tutorial-id')
+
+    assert.equal(result.paymentRequired, false)
+    assert.equal(result.enrolmentStatus, 'active')
+    assert.equal(calls[0].options.method, 'POST')
+})
+
 test('enrolment rejects unsafe checkout destinations and malformed response contracts', async () => {
     const unsafe = createTutorialService({
         requestAuthenticated: async () => ({
             enrolmentId: 'enrolment-id',
+            paymentRequired: true,
             reference: 'payment-reference',
             checkoutUrl: 'javascript:alert(1)',
+            amountKobo: 250000,
+            currency: 'NGN',
         }),
     })
     const malformed = createTutorialService({
-        requestAuthenticated: async () => ({ success: true }),
+        requestAuthenticated: async () => ({
+            enrolmentId: 'enrolment-id',
+            paymentRequired: false,
+            enrolmentStatus: 'pending',
+            paidUntil: null,
+        }),
+    })
+    const missingServerAmount = createTutorialService({
+        requestAuthenticated: async () => ({
+            enrolmentId: 'enrolment-id',
+            paymentRequired: true,
+            reference: 'payment-reference',
+            checkoutUrl: 'https://checkout.example.test/session',
+            currency: 'NGN',
+        }),
     })
 
     await assert.rejects(unsafe.startEnrolment('tutorial-id'), /insecure checkout URL/)
-    await assert.rejects(malformed.startEnrolment('tutorial-id'), /supported checkout details/)
+    await assert.rejects(malformed.startEnrolment('tutorial-id'), /supported API structure/)
+    await assert.rejects(missingServerAmount.startEnrolment('tutorial-id'), /supported checkout details/)
 })

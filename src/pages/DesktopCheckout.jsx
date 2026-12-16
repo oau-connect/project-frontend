@@ -33,7 +33,7 @@ function DesktopCheckout({ tutorial, disabled, buttonLabel, joining, onJoin }) {
     return (
         <aside className="desktop-checkout-card">
             <span>Tutorial price</span>
-            <h2>{formatNaira(tutorial.priceKobo) || 'Price unavailable'}</h2>
+            <h2>{tutorial.priceKobo === 0 ? 'Free' : formatNaira(tutorial.priceKobo) || 'Price unavailable'}</h2>
             <p>{tutorial.billingPeriodDays} day access period</p>
             <div className="desktop-checkout-rows">
                 {details.map((detail) => (
@@ -51,7 +51,11 @@ function DesktopCheckout({ tutorial, disabled, buttonLabel, joining, onJoin }) {
             </button>
             <div className="desktop-checkout-security">
                 <img src="/brand/icons/lock.svg" alt="" />
-                <p>Enrolment becomes active only after the backend verifies payment.</p>
+                <p>
+                    {tutorial.priceKobo === 0
+                        ? 'Free enrolment is confirmed by the backend when a seat is available.'
+                        : 'Enrolment becomes active only after the backend verifies payment.'}
+                </p>
             </div>
         </aside>
     )

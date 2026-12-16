@@ -26,7 +26,7 @@ function enrolmentLabel(tutorial) {
     return 'Available'
 }
 
-function TutorialDetails({ checkoutId }) {
+function TutorialDetails({ checkoutId, paymentCheckout = false, initialTutorial = null }) {
     const [searchParams] = useSearchParams()
     const selectedId = checkoutId || searchParams.get('id')
     const navigate = useNavigate()
@@ -34,8 +34,10 @@ function TutorialDetails({ checkoutId }) {
     const [joining, setJoining] = useState(false)
     const [joinError, setJoinError] = useState('')
     const loadTutorial = useCallback(
-        (signal) => tutorialService.getDetails(selectedId, { signal }),
-        [selectedId],
+        (signal) => initialTutorial?.id === selectedId
+            ? Promise.resolve(initialTutorial)
+            : tutorialService.getDetails(selectedId, { signal }),
+        [initialTutorial, selectedId],
     )
     const resource = useAsyncResource(loadTutorial)
 
@@ -43,9 +45,21 @@ function TutorialDetails({ checkoutId }) {
         if (!resource.data || joining) return
         setJoining(true)
         setJoinError('')
+        if (resource.data.priceKobo > 0) {
+            const route = paymentCheckout ? '/payment/handoff' : '/payment'
+            navigate(`${route}?id=${encodeURIComponent(resource.data.id)}`, {
+                state: { tutorial: resource.data },
+            })
+            setJoining(false)
+            return
+        }
         try {
-            const checkout = await tutorialService.startEnrolment(resource.data.id)
-            window.location.assign(checkout.checkoutUrl)
+            const enrolment = await tutorialService.startEnrolment(resource.data.id)
+            if (enrolment.paymentRequired) {
+                navigate(`/payment?id=${encodeURIComponent(resource.data.id)}`)
+                return
+            }
+            navigate('/week', { replace: true })
         } catch (error) {
             setJoinError(error?.message || 'We could not start enrolment. Please try again.')
             if (['FULL_CAPACITY', 'ALREADY_ACTIVE', 'TUTORIAL_NOT_FOUND'].includes(error?.code)) {
@@ -90,6 +104,8 @@ function TutorialDetails({ checkoutId }) {
                     ? 'Unavailable'
                     : full
                         ? 'Full'
+                        : paymentCheckout && tutorial.priceKobo > 0
+                            ? 'Continue to Novac'
                         : isStudent
                             ? 'Join tutorial'
                             : 'Student enrolment only'
