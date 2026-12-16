@@ -13,6 +13,13 @@ import { Account, NewsManager } from './TutorFinish'
 import TutorialForm from './TutorialForm'
 import TutorialManagement from './TutorialManagement'
 import PayoutSettings from './PayoutSettings'
+import DashboardAnalytics from './DashboardAnalytics'
+import {
+    TutorCheckinResult,
+    TutorManualExperience,
+    TutorParticipantsExperience,
+    TutorScannerExperience,
+} from './TutorCheckin'
 
 function Icon({ name }) {
     return <img className="tu-icon" src={`/brand/icons/${name}.svg`} alt="" />
@@ -94,23 +101,11 @@ function Layout({ title, children, back = false, dashboard = false }) {
     )
 }
 
-function DashboardMetric({ value, label, note }) {
-    return (
-        <article>
-            <strong>{value}</strong>
-            <span>{label}</span>
-            <small>{note}</small>
-        </article>
-    )
-}
-
 export function TutorDashboard() {
     const { user } = useAuth()
-    const [revenuePeriod, setRevenuePeriod] = useState('Month')
     const loadTutorials = useCallback((signal) => tutorialService.listMine({ signal }), [])
     const resource = useAsyncResource(loadTutorials)
     const tutorials = resource.data || []
-    const liveCount = tutorials.filter((tutorial) => tutorial.status === 'published').length
     const displayName = user?.firstName || user?.name?.split(/\s+/)[0] || 'Tutor'
 
     return (
@@ -125,6 +120,9 @@ export function TutorDashboard() {
                 <h1>Hi, {displayName}</h1>
                 <p className="tu-hero-summary">Manage your tutorials and check-in availability.</p>
                 <div className="tu-desktop-actions">
+                    <Link className="tu-action tu-desktop-checkin" to="/tutor/scanner">
+                        <Icon name="scan" /> Start check-in
+                    </Link>
                     <Link className="tu-new-button" to="/tutor/create">
                         <Icon name="plus" /> New tutorial
                     </Link>
@@ -134,53 +132,16 @@ export function TutorDashboard() {
                 </div>
             </section>
 
-            <div className="tu-dashboard-grid">
-                <section className="tu-earnings tu-revenue-placeholder">
-                    <div className="tu-revenue-heading">
-                        <span>Revenue</span>
-                        <div className="tu-tabs" aria-label="Revenue period">
-                            {['Week', 'Month', 'Term'].map((period) => (
-                                <button
-                                    type="button"
-                                    key={period}
-                                    className={revenuePeriod === period ? 'active' : ''}
-                                    aria-pressed={revenuePeriod === period}
-                                    onClick={() => setRevenuePeriod(period)}
-                                >
-                                    {period}
-                                </button>
-                            ))}
-                        </div>
+            <DashboardAnalytics key={user?.id} checkIn={(
+                <Link className="tu-check-start" to="/tutor/scanner">
+                    <span className="tu-scan-tile"><Icon name="scan" /></span>
+                    <div>
+                        <strong>Start check-in</strong>
+                        <small>Scan a student pass or enter their code</small>
                     </div>
-                    <strong className="tu-revenue-value">Unavailable</strong>
-                    <div className="tu-bars tu-bars--unavailable" aria-label="Revenue chart unavailable">
-                        {[1, 2, 3, 4, 5, 6].map((month) => (
-                            <div key={month}><i /><small aria-hidden="true">—</small></div>
-                        ))}
-                    </div>
-                    <p>Revenue appears here after verified payment analytics are available.</p>
-                </section>
-
-                <section className="tu-metrics" aria-label="Tutor analytics">
-                    <DashboardMetric value="—" label="Active students" note="Unavailable" />
-                    <DashboardMetric value="—" label="Attendance rate" note="Unavailable" />
-                    <DashboardMetric
-                        value={resource.status === 'loading' ? '…' : resource.status === 'error' ? '—' : liveCount}
-                        label="Live tutorials"
-                        note={resource.status === 'error' ? 'Could not load tutorial data' : 'Published tutorials'}
-                    />
-                    <DashboardMetric value="—" label="Published posts" note="Unavailable" />
-                </section>
-            </div>
-
-            <Link className="tu-check-start" to="/tutor/scanner">
-                <span className="tu-scan-tile"><Icon name="scan" /></span>
-                <div>
-                    <strong>Start check-in</strong>
-                    <small>Scanner available after attendance integration</small>
-                </div>
-                <span aria-hidden="true">›</span>
-            </Link>
+                    <span aria-hidden="true">›</span>
+                </Link>
+            )} />
 
             {resource.status === 'error' && (
                 <InlineErrorState message={resource.error?.message} onRetry={resource.retry} />
@@ -245,62 +206,36 @@ export function TutorCreate() {
     )
 }
 
-function UpcomingTutorFeature({ title, message }) {
-    return (
-        <Layout title={title}>
-            <section className="tu-upcoming-feature">
-                <EmptyState title={`${title} is not connected yet`} message={message} />
-            </section>
-        </Layout>
-    )
-}
-
 export function TutorParticipants() {
     return (
-        <UpcomingTutorFeature
-            title="Participant management"
-            message="A tutor-owned participant listing and management API is required before this page can show or change student records."
-        />
+        <Layout title="Participants" back>
+            <TutorParticipantsExperience />
+        </Layout>
     )
 }
 
 export function TutorScanner() {
     return (
-        <Layout title="Check-in">
-            <section className="tu-scanner-placeholder" aria-label="Check-in scanner preview">
-                <div className="tu-scanner-camera">
-                    <div className="tu-scanner-camera-top">
-                        <IconButton label="Go back" size="sm" onClick={() => globalThis.history?.back()}>
-                            <Icon name="chevron-left" />
-                        </IconButton>
-                        <span>Check-in</span>
-                        <IconButton label="Scanner options unavailable" size="sm" disabled>
-                            <Icon name="settings" />
-                        </IconButton>
-                    </div>
-                    <img src="/brand/photos/students-duo.jpg" alt="" />
-                    <div className="tu-scanner-frame" aria-hidden="true">
-                        <i /><i /><i /><i />
-                    </div>
-                </div>
-                <div className="tu-scanner-panel">
-                    <span className="tu-scanner-status">Attendance integration pending</span>
-                    <h1>Point at a student's pass</h1>
-                    <p>The pass scanner will be available when attendance integration is ready. No check-ins are recorded here.</p>
-                    <button className="tu-action" type="button" disabled>Scanner unavailable</button>
-                    <button className="tu-manual-link" type="button" disabled>Check in by name or matric number — unavailable</button>
-                </div>
-            </section>
+        <Layout title="Check-in" back>
+            <TutorScannerExperience />
         </Layout>
     )
 }
 
 export function TutorManual() {
-    return <TutorScanner />
+    return (
+        <Layout title="Check-in" back>
+            <TutorManualExperience />
+        </Layout>
+    )
 }
 
 export function TutorResult() {
-    return <TutorScanner />
+    return (
+        <Layout title="Check-in" back>
+            <TutorCheckinResult />
+        </Layout>
+    )
 }
 
 export function TutorNews() {

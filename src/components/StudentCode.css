@@ -1,0 +1,44 @@
+.student-code {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e6e5ed;
+    border-radius: 14px;
+    background: #fff;
+    color: #12142a;
+    text-align: left;
+}
+.student-pass-link + .student-code,
+.live-clock + .student-code {
+    margin-top: 14px;
+}
+.student-code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.student-code strong {
+    display: block;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+.student-code small, .student-code [role="status"] {
+    font-size: .8rem;
+    color: #565970;
+}
+.student-code [role="status"]:not(:empty) {
+    display: block;
+    margin-top: 4px;
+}
+.student-code .student-code-row button {
+    padding: 6px 12px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 20px;
+    background: #edeefa;
+    color: #2a2e9e;
+    font: inherit;
+    cursor: pointer;
+}

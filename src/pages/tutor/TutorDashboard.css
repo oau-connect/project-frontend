@@ -12,6 +12,7 @@
 }
 .tu-dashboard-shell .tu-dashboard-tutorials {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     margin-top: 20px;
 }
@@ -19,23 +20,10 @@
     margin: 0;
     font-size: 19px;
 }
-.tu-dashboard-shell .tu-revenue-placeholder {
-    transform: none;
-    min-height: 180px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background: linear-gradient(145deg, #6c70cf, #2a2e9e 58%, #1b1d54);
-}
-.tu-dashboard-shell .tu-revenue-placeholder h2 {
-    margin: 0 0 8px;
-    font-size: 22px;
-}
-.tu-dashboard-shell .tu-revenue-placeholder p {
+.tu-dashboard-shell .tu-revenue p {
     margin: 0;
-    max-width: 430px;
     color: #e2e3fa;
-    font-size: 14px;
+    font-size: 12px;
     line-height: 1.5;
 }
 .tu-revenue-heading {
@@ -53,16 +41,74 @@
     margin: 18px 0 4px;
     color: white;
     font-size: clamp(28px, 5vw, 44px);
+    overflow-wrap: anywhere;
 }
-.tu-bars--unavailable i {
-    height: 54%;
-    background: #ffffff24 !important;
+.tu-dashboard-shell .tu-revenue .tu-revenue-state {
+    display: grid;
+    align-content: center;
+    gap: 16px;
+    min-height: 176px;
+    font-size: 14px;
 }
-.tu-bars--unavailable div:nth-child(odd) i {
-    height: 38%;
+.tu-revenue .skeleton-shape {
+    background-color: #ffffff30;
 }
-.tu-bars--unavailable div:nth-child(even) i {
-    height: 58%;
+.tu-revenue-skeleton-value { width: 45%; height: 32px; }
+.tu-revenue-skeleton-chart { width: 100%; height: 66px; }
+.tu-metric-skeleton { width: 42px; height: 26px; margin: 4px 0; }
+.tu-revenue-bar {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.tu-revenue-track {
+    display: flex;
+    flex: 1;
+    align-items: end;
+    width: 100%;
+    background: linear-gradient(#ffffff45, #ffffff45) bottom / 100% 1px no-repeat;
+    border-radius: 6px;
+}
+.tu-revenue-bar i {
+    transition: height 260ms ease-out, background-color 180ms ease-out;
+}
+.tu-revenue-bar.is-current i { background: #f2f1ff; }
+.tu-revenue-bar.is-current small { font-weight: 700; color: white; }
+.tu-revenue-bar:focus-visible,
+.tu-earnings .tu-tabs button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+.tu-revenue-tooltip {
+    position: absolute;
+    z-index: 2;
+    padding: 5px 8px;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 6px;
+    color: #12142a;
+    background: white;
+    box-shadow: 0 3px 10px #12142a50;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.tu-revenue-bar:nth-child(-n + 2) .tu-revenue-tooltip { left: 0; transform: none; }
+.tu-revenue-bar:nth-last-child(-n + 2) .tu-revenue-tooltip { left: auto; right: 0; transform: none; }
+.tu-dashboard-shell .tu-revenue .tu-revenue-caption { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+    .tu-revenue-bar i { transition: none; }
 }
 .tu-check-start {
     text-decoration: none;
@@ -208,7 +254,7 @@
 .tu-dashboard-shell .tu-bars small {
     color: #d4d5ee;
 }
-.tu-dashboard-shell .tu-metrics > a {
+.tu-dashboard-shell .tu-metrics > article {
     position: relative;
     border-color: #e2e1ee;
     border-radius: 18px;
@@ -222,7 +268,7 @@
     width: 18px;
     height: 18px;
 }
-.tu-dashboard-shell .tu-metrics span {
+.tu-dashboard-shell .tu-metrics article > span {
     color: #494b66;
     font-size: 13px;
 }
@@ -268,8 +314,9 @@
     .tu-dashboard-shell .tu-earnings h2 {
         font-size: clamp(30px, 9vw, 40px);
     }
-    .tu-dashboard-shell .tu-metrics > a {
+    .tu-dashboard-shell .tu-metrics > article {
         padding: 12px 14px;
+        min-height: 78px;
     }
     .tu-dashboard-shell .tu-metrics strong {
         font-size: 25px;
@@ -372,6 +419,10 @@
         align-items: center;
         gap: 8px;
     }
+    .tu-hero .tu-desktop-checkin {
+        background: linear-gradient(#c85d44, #b8402a);
+        color: white;
+    }
     .tu-hero .tu-icon {
         filter: brightness(0) invert(1);
     }
@@ -401,7 +452,7 @@
         color: #d4d5ee;
         font-size: 12px;
     }
-    .tu-dashboard-shell .tu-metrics > a {
+    .tu-dashboard-shell .tu-metrics > article {
         min-height: 80px;
         box-shadow: 0 4px 12px #12142a08;
     }

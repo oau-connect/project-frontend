@@ -1,0 +1,96 @@
+.tc-scanner .tf-camera video { width: 100%; height: 100%; object-fit: cover; }
+.tc-video-hidden { display: none; }
+.tc-tutorial-picker { margin: 4px 0 12px; }
+.tc-tutorial-select { display: grid; gap: 7px; color: #555770; font-size: 13px; font-weight: 650; }
+.tc-tutorial-select select { width: 100%; min-height: 48px; border: 1px solid #dcd9ee; border-radius: 12px; background: white; color: #12142a; padding: 10px 12px; }
+.tc-tutorial-select select:disabled { opacity: .7; }
+.tc-feedback { margin: 0; color: #555770; line-height: 1.5; }
+.tc-feedback--error { color: #a32d2d; }
+.tc-mobile-error, .tc-mobile-stop { display: none; }
+.tc-mobile-start { display: none; }
+.tc-camera-control { position: absolute; right: 12px; bottom: 12px; }
+.tc-camera-control select { max-width: min(45vw, 190px); border: 1px solid #ffffff80; border-radius: 18px; background: #12142acc; color: white; padding: 8px 10px; }
+.tc-camera-control select:disabled { display: none; }
+.tc-desktop-camera-select { display: grid; gap: 6px; color: #555770; font-size: 13px; font-weight: 650; }
+.tc-desktop-camera-select select { width: 100%; min-height: 44px; border: 1px solid #dcd9ee; border-radius: 10px; background: white; color: #12142a; padding: 8px 10px; }
+.tc-roster-link { display: block; padding: 10px 0; text-align: center; color: #2a2e9e; font-weight: 650; text-decoration: none; }
+.tc-scanner .tf-camera-label { z-index: 3; }
+.tc-result-page { max-width: 720px; margin: auto; }
+.tc-result-tutorial { color: #666; }
+.tc-outcome { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border-radius: 18px; background: #fbeeea; color: #12142a; text-align: left; }
+.tc-outcome--success { background: #e4f3e9; }
+.tc-outcome-mark { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #a32d2d; color: white; font-weight: 800; }
+.tc-outcome--success .tc-outcome-mark { background: #0f7a3e; }
+.tc-outcome h2, .tc-outcome p { margin: 0; }
+.tc-outcome p { margin-top: 6px; line-height: 1.5; }
+.tc-outcome-student { font-weight: 650; }
+.tc-result-actions { display: grid; gap: 10px; margin-top: 18px; }
+.tc-result-actions > * { width: 100%; }
+.tc-subpage-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.tc-subpage-header > span { font-weight: 700; }
+.tc-manual-back { display: none; }
+.tc-manual-page { max-width: 680px; margin: auto; }
+.tc-manual-form { margin-top: 16px; }
+.tc-manual-form label { font-weight: 650; }
+.tc-manual-form input { box-sizing: border-box; }
+.tc-participants-page { padding-bottom: 24px; }
+.tc-page-heading h1, .tc-page-heading p { margin: 0; }
+.tc-page-heading h1 { font-size: 26px; }
+.tc-page-heading p { margin-top: 6px; color: #666; }
+.tc-roster-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 8px; }
+.tc-roster-heading h2 { margin: 0; font-size: 20px; }
+.tc-roster-heading > a { flex: 0 0 auto; padding: 10px 14px; }
+.tc-roster-metrics { margin: 14px 0; }
+.tc-roster-metrics > div { background: white; border: 1px solid #ebe8e1; border-radius: 14px; padding: 12px; display: grid; gap: 5px; }
+.tc-roster-metrics span { line-height: 1.4; }
+.tc-search { margin: 14px 0; }
+.tc-participant-list { padding: 0 16px; background: white; border: 1px solid #e9e6df; border-radius: 18px; }
+.tc-participant { align-items: flex-start; }
+.tc-participant-details { min-width: 0; display: grid; gap: 5px; }
+.tc-participant-details small { overflow-wrap: anywhere; }
+.tc-attendance { width: fit-content; padding: 4px 8px; border-radius: 16px; background: #fbeeea; color: #a32d2d; font-size: 11px; }
+.tc-attendance--checked_in { background: #e4f3e9; color: #0f7a3e; }
+.tc-history { color: #555770; font-size: 12px; }
+.tc-history summary { cursor: pointer; color: #2a2e9e; }
+.tc-history ul { margin: 6px 0 0; padding-left: 18px; }
+.tc-history li { margin: 4px 0; }
+.tc-participant > button { flex: 0 0 auto; border: 0; border-radius: 22px; background: #2a2e9e; color: white; padding: 9px 12px; font: inherit; font-size: 12px; }
+.tc-participant > button:disabled { opacity: .55; cursor: not-allowed; }
+.tc-participant > button.tc-already-checked { background: #e4f3e9; color: #0f7a3e; opacity: 1; }
+.tc-roster-loading { min-height: 140px; display: grid; place-items: center; color: #555770; }
+
+@media (max-width: 999px) {
+    .tu-shell:has(.tc-scanner) .tu-nav,
+    .tu-shell:has(.tc-result-page) .tu-nav { display: none; }
+    .tu-shell:has(.tc-scanner) .tu-header,
+    .tu-shell:has(.tc-result-page) .tu-header { display: none; }
+    .tc-scanner .tf-camera { min-height: 62dvh; }
+    .tc-scanner .tf-camera > img { min-height: 62dvh; }
+    .tc-scanner .tf-camera-label { display: none; }
+    .tc-scanner .tf-camera-top { grid-template-columns: 44px minmax(0,1fr) auto; }
+    .tc-scanner .tf-camera-top > span { justify-self: start; max-width: 70vw; white-space: normal; }
+    .tc-mobile-error, .tc-mobile-stop { display: block; }
+    .tc-mobile-start { display: block; }
+    .tc-scanner .tf-desktop-scanner-status { display: none; }
+    .tc-scanner .tc-tutorial-select { margin-top: 4px; }
+    .tc-result-page { padding-top: 22px; }
+    .tc-result-page .tc-subpage-header { margin: 0 16px 16px; }
+    .tc-manual-back { display: flex; margin: 0 0 12px; }
+    .tc-result-page .tf-result > img { width: 112px; height: 112px; }
+    .tc-roster-heading { align-items: flex-start; }
+    .tc-participant-list { padding: 0 12px; }
+    .tc-participant { gap: 8px; }
+    .tc-participant .tf-avatar { width: 38px; height: 38px; }
+    .tc-participant > button { padding: 8px 9px; }
+}
+
+@media (min-width: 1000px) {
+    .tc-mobile-start { display: none; }
+    .tc-scanner .tc-tutorial-picker { margin-bottom: 4px; }
+    .tc-scanner .tf-camera-top > span { max-width: 70%; }
+    .tc-camera-control { display: none; }
+    .tc-result-page .tf-result { padding: 28px; background: white; border: 1px solid #e9e6df; border-radius: 24px; }
+    .tc-result-actions { grid-template-columns: 1fr 1fr; }
+    .tc-participants-page { max-width: 1120px; }
+    .tc-participant-list { padding: 0 22px; }
+}

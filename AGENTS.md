@@ -53,3 +53,18 @@ PUI permanent rules:
 Before implementing a feature, inspect the relevant frontend and backend source files.
 
 Explain the proposed changes, implement only the approved scope, run appropriate checks and report the changed files and test results.
+
+## Design and data handling
+
+- Before UI changes, inspect the relevant exports in both `design-reference/mobile` and `design-reference/desktop`. Reuse `public/brand` assets and verify the affected layouts at mobile and desktop widths.
+- Preserve approved interactions, responsive layouts, skeletons and smooth transitions. Keep keyboard focus, accessible names, status announcements and reduced-motion support intact.
+- Verify requests, role restrictions, response fields and failure cases against the backend routes, validators and services. Show statistics only when supported by authoritative records.
+- Never expose credentials, tokens or sensitive personal information in logs, reports, fixtures or to unauthorized users. Keep authentication tokens out of browser storage and signed pass payloads out of persistent caches.
+
+## Delivery and operational boundaries
+
+- Never switch branches or terminate running servers without explicit approval. Obtain explicit approval before applying migrations, resetting databases, changing payment credentials or deploying.
+- Use mocks or an isolated test database. Never run destructive tests against Supabase development or production data. Verify the effective test database before running database-backed suites.
+- Keep progress updates short. Read only relevant files, reuse prior findings and avoid repeated searches. Explain important decisions in language accessible to a developer learning JavaScript.
+- Run focused tests during development. Before delivery, run the relevant comprehensive checks. This repository provides `npm test`, `npm run lint` and `npm run build`. Run typechecks where configured. Report actual outcomes, skipped checks and unresolved limitations.
+- Update `IMPLEMENTATION_ROADMAP.md` after each implementation batch with verified behavior and outstanding work.

@@ -134,6 +134,7 @@ test('restore rotates the cookie then loads the authoritative GET /me profile', 
     assert.equal(calls[0].options.credentials, 'include')
     assert.equal(calls[1].options.token, 'restored-token')
     assert.equal(user.matriculationNumber, 'CSC/2024/118')
+    assert.equal(user.studentCode, 'OAUC-ABC123')
 })
 
 test('simultaneous protected requests share one refresh-token rotation', async () => {

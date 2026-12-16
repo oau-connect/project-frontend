@@ -1,3 +1,4 @@
+import StudentCode from '../components/StudentCode'
 import { Link, useNavigate } from 'react-router'
 import { getBookings } from '../utils/bookings'
 import { useAuth } from '../context/useAuth'
@@ -44,6 +45,7 @@ function Profile() {
                     <p>{[`${profile.level || ''} ${profile.department || ''}`.trim(), profile.matric].filter(Boolean).join(' · ')}</p>
                 </header>
                 <Link className="student-pass-link" to="/pass">Show my pass</Link>
+                <StudentCode studentCode={profile.studentCode} />
                 <section className="student-stats">
                     <div><span>Tutorials joined</span><strong>{bookings.length}</strong></div>
                     <div><span>Paid this term</span><strong>₦{total.toLocaleString('en-NG')}</strong></div>

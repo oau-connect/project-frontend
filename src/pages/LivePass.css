@@ -136,6 +136,23 @@
     color: #565970;
 }
 
+.live-qr-code {
+    width: min(100%, 250px);
+    aspect-ratio: 1;
+    margin: auto;
+    padding: 12px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: 18px;
+}
+
+.live-qr-code svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
 .live-clock {
     margin: 14px 0 0;
     font-variant-numeric: tabular-nums;

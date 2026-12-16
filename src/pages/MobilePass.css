@@ -33,6 +33,10 @@
         cursor: pointer;
     }
 
+    .pass-page .pass-details-button {
+        display: none;
+    }
+
     .pass-page .mobile-ticket-button:active {
         transform: scale(0.98);
     }

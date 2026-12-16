@@ -215,14 +215,12 @@ function TutorialDialog({
                                         Close tutorial
                                     </button>
                                 )}
-                                <button
+                                <Link
                                     className="tm-button tm-button--secondary"
-                                    type="button"
-                                    disabled
-                                    title="Participant data is not available from the current backend API."
+                                    to={`/tutor/participants?id=${encodeURIComponent(tutorial.id)}`}
                                 >
-                                    Manage participants · upcoming
-                                </button>
+                                    Manage participants
+                                </Link>
                                 <button
                                     className="tm-button tm-button--secondary"
                                     type="button"
@@ -231,14 +229,12 @@ function TutorialDialog({
                                 >
                                     Analytics · upcoming
                                 </button>
-                                <button
+                                <Link
                                     className="tm-button tm-button--secondary"
-                                    type="button"
-                                    disabled
-                                    title="Attendance integration is not available in this batch."
+                                    to={`/tutor/scanner?tutorialId=${encodeURIComponent(tutorial.id)}`}
                                 >
-                                    Check-in · upcoming
-                                </button>
+                                    Check-in
+                                </Link>
                                 {draft && (
                                     <button
                                         className="tm-button tm-button--secondary"
